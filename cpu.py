@@ -531,7 +531,33 @@ class CPU:
 
         self.status = self.status & 0xEF
         self.status = self.status | 0x20
-        
+
+    def jsr(self, adres):
+        terugkeeradres = self.pc + 1
+        hoge_byte = (terugkeeradres >> 8) & 0xFF
+        lage_byte = terugkeeradres & 0xFF
+
+        stack_adres = 0x0100 + self.sp
+        self.memory[stack_adres] = hoge_byte
+        self.sp = (self.sp - 1) & 0xFF
+
+        stack_adres = 0x0100 + self.sp
+        self.memory[stack_adres] = lage_byte
+        self.sp = (self.sp - 1) & 0xFF
+
+        self.pc = adres
+
+    def rts(self):
+        self.sp = (self.sp + 1) & 0xFF
+        stack_adres = 0x0100 + self.sp
+        lage_byte = self.memory[stack_adres]
+
+        self.sp = (self.sp + 1) & 0xFF
+        stack_adres = 0x0100 + self.sp
+        hoge_byte = self.memory[stack_adres]
+
+        terugkeeradres = (hoge_byte << 8) | lage_byte
+        self.pc = terugkeeradres
 
     def voer_programma_uit(self, programma):
         self.pc = 0
@@ -686,32 +712,43 @@ class CPU:
             elif instructie == "PLA":
                 self.pla()
 
-            if instructie not in ("JMP", "BEQ", "BNE"):
+            elif instructie == "PHP":
+                self.php()
+
+            elif instructie == "PLP":
+                self.plp()
+
+            elif instructie == "JSR":
+                self.jsr(waarde)
+
+            elif instructie == "RTS":
+                self.rts()
+
+            if instructie not in ("JMP", "BEQ", "BNE", "RTS"):
                 self.pc += 1
-            print(self.pc)
+
+            if instructie == "HALT":
+                break
 
 
 programma = [
-    ("LDA_ABSOLUTE", 100),
-    ("TAX", 0),
+    ("LDA", 10),
+    ("JSR", 5),
+    ("LDX", 20),
+    ("LDY", 30),
+    ("HALT", 0),
     ("INX", 0),
-    ("TXA", 0),
-    ("TAY", 0),
     ("INY", 0),
-    ("TYA", 0),
-    ("BNE", 9),
-    ("LDA", 0),
-    ("LDX", 50)
+    ("RTS", 0)
 ]
 
 cpu = CPU()
 
-cpu.status = 0b00000001
-cpu.sp = 0xFD
+cpu.voer_programma_uit(programma)
+print("A:", cpu.a)
+print("X:", cpu.x)
+print("Y:", cpu.y)
+print("SP:", hex(cpu.sp))
+print("PC:", cpu.pc)
 
-cpu.php()
 
-cpu.status = 0
-cpu.plp()
-
-print(cpu.status, cpu.sp)
