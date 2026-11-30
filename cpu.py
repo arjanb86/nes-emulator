@@ -559,6 +559,28 @@ class CPU:
         terugkeeradres = (hoge_byte << 8) | lage_byte
         self.pc = terugkeeradres
 
+    def beq(self, adres):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+        if zero == 1:
+            self.pc = adres
+        else:
+            self.pc += 1
+
+    def bne(self, adres):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+        if zero == 0:
+            self.pc = adres
+        else:
+            self.pc += 1
+
+    def bcc(self, adres):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        if carry == 0:
+            self.pc = adres
+        else:
+            self.pc += 1
+
     def voer_programma_uit(self, programma):
         self.pc = 0
 
@@ -675,18 +697,13 @@ class CPU:
                 self.pc = waarde
 
             elif instructie == "BEQ":
-                carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
-                if zero == 1:
-                    self.pc = waarde
-                else:
-                    self.pc += 1
+                self.beq(waarde)
 
             elif instructie == "BNE":
-                carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
-                if zero == 0:
-                    self.pc = waarde
-                else:
-                    self.pc += 1
+                self.bne(waarde)
+
+            elif instructie == "BCC":
+                self.bcc(waarde)
 
             elif instructie == "INX":
                 self.inx()
@@ -724,8 +741,9 @@ class CPU:
             elif instructie == "RTS":
                 self.rts()
 
-            if instructie not in ("JMP", "BEQ", "BNE", "RTS"):
+            if instructie not in ("JMP", "BEQ", "BNE", "RTS", "BCC"):
                 self.pc += 1
+                print("Na instructie:", instructie, "| PC:", self.pc)
 
             if instructie == "HALT":
                 break
@@ -733,16 +751,17 @@ class CPU:
 
 programma = [
     ("LDA", 10),
-    ("JSR", 5),
+    ("BCC", 3),
     ("LDX", 20),
     ("LDY", 30),
-    ("HALT", 0),
     ("INX", 0),
     ("INY", 0),
-    ("RTS", 0)
 ]
 
 cpu = CPU()
+
+carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+cpu.status = test_alu.maak_status_register(1, zero, interrupt_disable, decimal, overflow, negative)
 
 cpu.voer_programma_uit(programma)
 print("A:", cpu.a)
@@ -750,5 +769,9 @@ print("X:", cpu.x)
 print("Y:", cpu.y)
 print("SP:", hex(cpu.sp))
 print("PC:", cpu.pc)
+
+
+print(test_alu.lees_status_register(cpu.status))
+
 
 
