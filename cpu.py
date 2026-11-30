@@ -581,6 +581,46 @@ class CPU:
         else:
             self.pc += 1
 
+    def bcs(self, adres):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        if carry == 1:
+            self.pc = adres
+        else:
+            self.pc += 1
+
+    def bmi(self, adres):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        if negative == 1:
+            self.pc = adres
+        else:
+            self.pc += 1
+
+    def bpl(self, adres):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        if negative == 0:
+            self.pc = adres
+        else:
+            self.pc += 1
+
+    def bvc(self, adres):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        if overflow == 0:
+            self.pc = adres
+        else:
+            self.pc += 1
+
+    def bvs(self, adres):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        if overflow == 1:
+            self.pc = adres
+        else:
+            self.pc += 1
+
     def voer_programma_uit(self, programma):
         self.pc = 0
 
@@ -705,6 +745,21 @@ class CPU:
             elif instructie == "BCC":
                 self.bcc(waarde)
 
+            elif instructie == "BCS":
+                self.bcs(waarde)
+
+            elif instructie == "BMI":
+                self.bmi(waarde)
+
+            elif instructie == "BPL":
+                self.bpl(waarde)
+
+            elif instructie == "BVC":
+                self.bvc(waarde)
+
+            elif instructie == "BVS":
+                self.bvs(waarde)
+
             elif instructie == "INX":
                 self.inx()
 
@@ -741,7 +796,7 @@ class CPU:
             elif instructie == "RTS":
                 self.rts()
 
-            if instructie not in ("JMP", "BEQ", "BNE", "RTS", "BCC"):
+            if instructie not in ("JMP", "BEQ", "BNE", "RTS", "BCC", "BCS", "BMI", "BPL", "BVC", "BVS"):
                 self.pc += 1
                 print("Na instructie:", instructie, "| PC:", self.pc)
 
@@ -751,7 +806,7 @@ class CPU:
 
 programma = [
     ("LDA", 10),
-    ("BCC", 3),
+    ("BCS", 3),
     ("LDX", 20),
     ("LDY", 30),
     ("INX", 0),
