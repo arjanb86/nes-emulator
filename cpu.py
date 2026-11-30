@@ -32,6 +32,24 @@ class CPU:
         adres = (hoge_byte << 8) | lage_byte
         return adres
 
+    def fetch_byte(self):
+        byte = self.memory[self.pc]
+        self.pc = (self.pc + 1) & 0xFFFF
+        return byte
+
+    def fetch_word(self):
+        lage_byte = self.fetch_byte()
+        hoge_byte = self.fetch_byte()
+        adres = (hoge_byte << 8) | lage_byte
+        return adres
+
+    def execute_instruction(self):
+        opcode = self.fetch_byte()
+
+        if opcode == 0xA9:
+            waarde = self.fetch_byte()
+            self.lda(waarde)
+
     def lda(self, waarde):
         self.a = waarde
 
@@ -621,6 +639,74 @@ class CPU:
         else:
             self.pc += 1
 
+    def clc(self):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        carry = 0
+
+        self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+    def sec(self):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        carry = 1
+
+        self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+    def cli(self):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        interrupt_disable = 0
+
+        self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+    def sei(self):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        interrupt_disable = 1
+
+        self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+    def clv(self):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        overflow = 0
+
+        self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+    def cld(self):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        decimal = 0
+
+        self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+    def sed(self):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        decimal = 1
+
+        self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+    def bit(self, adres):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        geheugenwaarde = self.memory[adres]
+        waarde = self.a & geheugenwaarde
+
+        if waarde == 0:
+            zero = 1
+        else:
+            zero = 0
+
+        negative = (geheugenwaarde >> 7) & 1
+        overflow = (geheugenwaarde >> 6) & 1
+
+        self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+    def nop(self):
+        pass
+
     def voer_programma_uit(self, programma):
         self.pc = 0
 
@@ -796,6 +882,33 @@ class CPU:
             elif instructie == "RTS":
                 self.rts()
 
+            elif instructie == "CLC":
+                self.clc()
+
+            elif instructie == "SEC":
+                self.sec()
+
+            elif instructie == "CLI":
+                self.cli()
+
+            elif instructie == "SEI":
+                self.sei()
+
+            elif instructie == "CLV":
+                self.clv()
+
+            elif instructie == "CLD":
+                self.cld()
+
+            elif instructie == "SED":
+                self.sed()
+
+            elif instructie == "BIT":
+                self.bit(waarde)
+
+            elif instructie == "NOP":
+                self.nop()
+
             if instructie not in ("JMP", "BEQ", "BNE", "RTS", "BCC", "BCS", "BMI", "BPL", "BVC", "BVS"):
                 self.pc += 1
                 print("Na instructie:", instructie, "| PC:", self.pc)
@@ -813,20 +926,27 @@ programma = [
     ("INY", 0),
 ]
 
+
 cpu = CPU()
 
-carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
-cpu.status = test_alu.maak_status_register(1, zero, interrupt_disable, decimal, overflow, negative)
+cpu.pc = 0x8000
+cpu.memory[0x8000] = 0xA9
+cpu.memory[0x8001] = 0x2A
 
-cpu.voer_programma_uit(programma)
-print("A:", cpu.a)
-print("X:", cpu.x)
-print("Y:", cpu.y)
-print("SP:", hex(cpu.sp))
-print("PC:", cpu.pc)
+cpu.execute_instruction()
+
+print("A:", hex(cpu.a))
+print("PC:", hex(cpu.pc))
+
+# cpu.voer_programma_uit(programma)
+# print("A:", cpu.a)
+# print("X:", cpu.x)
+# print("Y:", cpu.y)
+# print("SP:", hex(cpu.sp))
+# print("PC:", cpu.pc)
 
 
-print(test_alu.lees_status_register(cpu.status))
+# print(test_alu.lees_status_register(cpu.status))
 
 
 
