@@ -50,6 +50,115 @@ class CPU:
             waarde = self.fetch_byte()
             self.lda(waarde)
 
+        elif opcode == 0xA2:
+            waarde = self.fetch_byte()
+            self.ldx(waarde)
+
+        elif opcode == 0XA0:
+            waarde = self.fetch_byte()
+            self.ldy(waarde)
+
+        elif opcode == 0x8D:
+            waarde = self.fetch_word()
+            self.sta_absolute(waarde)
+
+        elif opcode == 0x8E:
+            waarde = self.fetch_word()
+            self.stx_absolute(waarde)
+
+        elif opcode == 0x8C:
+            waarde = self.fetch_word()
+            self.sty_absolute(waarde)
+
+        elif opcode == 0xAD:
+            waarde = self.fetch_word()
+            self.lda_absolute(waarde)
+
+        elif opcode == 0xAE:
+            waarde = self.fetch_word()
+            self.ldx_absolute(waarde)
+
+        elif opcode == 0xAC:
+            waarde = self.fetch_word()
+            self.ldy_absolute(waarde)
+
+        elif opcode == 0xA5:
+            waarde = self.fetch_byte()
+            self.lda_zero_page(waarde)
+
+        elif opcode == 0xA6:
+            waarde = self.fetch_byte()
+            self.ldx_zero_page(waarde)
+
+        elif opcode == 0xB5:
+            waarde = self.fetch_byte()
+            self.lda_zero_page_x(waarde)
+
+        elif opcode == 0xB4:
+            waarde = self.fetch_byte()
+            self.ldy_zero_page_x(waarde)
+
+        elif opcode == 0xBD:
+            waarde = self.fetch_word()
+            self.lda_absolute_x(waarde)
+
+        elif opcode == 0xB9:
+            waarde = self.fetch_word()
+            self.lda_absolute_y(waarde)
+
+        elif opcode == 0xBE:
+            waarde = self.fetch_word()
+            self.ldx_absolute_y(waarde)
+
+        elif opcode == 0xA1:
+            waarde = self.fetch_byte()
+            self.lda_indirect_x(waarde)
+
+        elif opcode == 0xB1:
+            waarde = self.fetch_byte()
+            self.lda_indirect_y(waarde)
+
+        elif opcode == 0x85:
+            waarde = self.fetch_byte()
+            self.sta_zero_page(waarde)
+
+        elif opcode == 0x95:
+            waarde = self.fetch_byte()
+            self.sta_zero_page_x(waarde)
+
+        elif opcode == 0x9D:
+            waarde = self.fetch_word()
+            self.sta_absolute_x(waarde)
+
+        elif opcode == 0x99:
+            waarde = self.fetch_word()
+            self.sta_absolute_y(waarde)
+
+        elif opcode == 0x81:
+            waarde = self.fetch_byte()
+            self.sta_indirect_x(waarde)
+
+        elif opcode == 0x91:
+            waarde = self.fetch_byte()
+            self.sta_indirect_y(waarde)
+
+        elif opcode == 0xB6:
+            waarde = self.fetch_byte()
+            self.ldx_zero_page_y(waarde)
+
+        elif opcode == 0xBC:
+            waarde = self.fetch_word()
+            self.ldy_absolute_x(waarde)
+
+        elif opcode == 0x96:
+            waarde = self.fetch_byte()
+            self.stx_zero_page_y(waarde)
+
+        elif opcode == 0x94:
+            waarde = self.fetch_byte()
+            self.sty_zero_page_x(waarde)
+
+
     def lda(self, waarde):
         self.a = waarde
 
@@ -68,6 +177,20 @@ class CPU:
         waarde = self.memory[adres]
         self.lda(waarde)
 
+    def ldy_absolute(self, adres):
+        waarde = self.memory[adres]
+        self.ldy(waarde)
+
+    def ldy_zero_page_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFF
+        waarde = self.memory[effectief_adres]
+        self.ldy(waarde)
+
+    def ldx_zero_page_y(self, adres):
+        effectief_adres = (adres + self.y) & 0xFF
+        waarde = self.memory[effectief_adres]
+        self.ldx(waarde)
+
     def lda_zero_page(self, adres):   
         waarde = self.memory[adres]
         self.lda(waarde)
@@ -77,10 +200,28 @@ class CPU:
         waarde = effectief_adres
         self.lda(waarde)
 
+    def ldy_absolute_x(self, adres):
+        effectief_adres = self.memory[adres + self.x]
+        waarde = effectief_adres
+        self.ldy(waarde)
+
     def lda_absolute_y(self, adres):
         effectief_adres = self.memory[adres + self.y]
         waarde = effectief_adres
         self.lda(waarde)
+
+    def ldx_absolute(self, adres):
+        waarde = self.memory[adres]
+        self.ldx(waarde)
+
+    def ldx_zero_page(self, adres):
+        waarde = self.memory[adres]
+        self.ldx(waarde)
+
+    def ldx_absolute_y(self, adres):
+        effectief_adres = self.memory[adres + self.y]
+        waarde = effectief_adres
+        self.ldx(waarde)
 
     def lda_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
@@ -92,6 +233,17 @@ class CPU:
         waarde = self.memory[effectief_adres]
         self.lda(waarde)
 
+    def lda_indirect_x(self, adres):
+        pointer_adres = (adres + self.x) & 0xFF
+        effectief_adres = self.lees_adres(pointer_adres)
+        waarde = self.memory[effectief_adres]
+        self.lda(waarde)
+
+    def sta_indirect_x(self, adres):
+        pointer_adres = (adres + self.x) & 0xFF
+        effectief_adres = self.lees_adres(pointer_adres) & 0xFFFF
+        self.memory[effectief_adres] = self.a
+
     def sta_indirect_y(self, adres):
         effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
         self.memory[effectief_adres] = self.a
@@ -101,6 +253,10 @@ class CPU:
 
     def sta_absolute_x(self, adres):
         effectief_adres = adres + self.x
+        self.memory[effectief_adres] = self.a
+
+    def sta_absolute_y(self, adres):
+        effectief_adres = adres + self.y
         self.memory[effectief_adres] = self.a
 
     def sta_zero_page(self, adres):
@@ -735,11 +891,17 @@ class CPU:
             elif instructie == "LDA_INDIRECT_Y":
                 self.lda_indirect_y(waarde)
 
+            elif instructie == "LDX_ZERO_PAGE":
+                self.ldx_zero_page(waarde)
+
             elif instructie == "STA_ABSOLUTE":
                 self.sta_absolute(waarde)
 
             elif instructie == "STA_ABSOLUTE_X":
                 self.sta_absolute_x(waarde)
+
+            elif instructie == "STA_ABSOLUTE_Y":
+                self.sta_absolute_y(waarde)
 
             elif instructie == "STA_INDIRECT_Y":
                 self.sta_indirect_y(waarde)
@@ -930,13 +1092,20 @@ programma = [
 cpu = CPU()
 
 cpu.pc = 0x8000
-cpu.memory[0x8000] = 0xA9
-cpu.memory[0x8001] = 0x2A
+
+cpu.y = 0x42
+cpu.x = 0x05
+
+cpu.memory[0x8000] = 0x94
+cpu.memory[0x8001] = 0x10
+
+
 
 cpu.execute_instruction()
 
-print("A:", hex(cpu.a))
+print("X:", hex(cpu.x))
 print("PC:", hex(cpu.pc))
+print (hex(cpu.memory[0x15]))
 
 # cpu.voer_programma_uit(programma)
 # print("A:", cpu.a)
