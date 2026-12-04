@@ -349,6 +349,18 @@ class CPU:
         elif opcode == 0xD1:
             waarde = self.fetch_byte()
             self.cmp_indirect_y(waarde)
+
+        elif opcode == 0xE0:
+            waarde = self.fetch_byte()
+            self.cpx(waarde)
+
+        elif opcode == 0xE4:
+            waarde = self.fetch_byte()
+            self.cpx_zero_page(waarde)
+
+        elif opcode == 0xEC:
+            waarde = self.fetch_word()
+            self.cpx_absolute(waarde)
     
     def lda(self, waarde):
         self.a = waarde
@@ -547,6 +559,14 @@ class CPU:
         negative = (resultaat >> 7) & 1
 
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+    def cpx_zero_page(self, adres):
+        waarde = self.memory[adres]
+        self.cpx(waarde)
+
+    def cpx_absolute(self, adres):
+        waarde = self.memory[adres]
+        self.cpx(waarde)
 
     def cpy(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1489,25 +1509,24 @@ cpu = CPU()
 
 cpu.pc = 0x8000
 
-cpu.a = 50
-cpu.y = 5
+cpu.x = 50
 
 cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
 
-cpu.memory[0x8000] = 0xD1
-cpu.memory[0x8001] = 0x80
+cpu.memory[0x8000] = 0xEC
+cpu.memory[0x8001] = 0x00
+cpu.memory[0x8002] = 0x20
 
-cpu.memory[0x80] = 0x00
-cpu.memory[0x81] = 0x20
+cpu.memory[0x2000] = 50
 
-cpu.memory[0x2005] = 60
+
 
 
 cpu.execute_instruction()
 
 carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
 
-print("A:", cpu.a)
+print("X:", cpu.x)
 print("PC:", hex(cpu.pc))
 print("Carry:", carry)
 print("Zero:", zero)
