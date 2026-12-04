@@ -361,6 +361,36 @@ class CPU:
         elif opcode == 0xEC:
             waarde = self.fetch_word()
             self.cpx_absolute(waarde)
+
+        elif opcode == 0xC0:
+            waarde = self.fetch_byte()
+            self.cpy(waarde)
+
+        elif opcode == 0xC4:
+            waarde = self.fetch_byte()
+            self.cpy_zero_page(waarde)
+
+        elif opcode == 0xCC:
+            waarde = self.fetch_word()
+            self.cpy_absolute(waarde)
+
+        elif opcode == 0xAA:
+            self.tax()
+
+        elif opcode == 0x8A:
+            self.txa()
+
+        elif opcode == 0xA8:
+            self.tay()
+
+        elif opcode == 0x98:
+            self.tya()
+
+        elif opcode == 0xBA:
+            self.tsx()
+
+        elif opcode == 0x9A:
+            self.txs()
     
     def lda(self, waarde):
         self.a = waarde
@@ -585,6 +615,14 @@ class CPU:
         negative = (resultaat >> 7) & 1
 
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+    def cpy_zero_page(self, adres):
+        waarde = self.memory[adres]
+        self.cpy(waarde)
+
+    def cpy_absolute(self, adres):
+        waarde = self.memory[adres]
+        self.cpy(waarde)
 
     def ldx(self, waarde):
         self.x = waarde
@@ -1122,6 +1160,23 @@ class CPU:
         self.status = self.status & 0xEF
         self.status = self.status | 0x20
 
+    def tsx(self):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        self.x = self.sp
+
+        if self.sp == 0:
+            zero = 1
+        else:
+            zero = 0
+
+        negative = (self.sp >> 7) & 1
+
+        self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+    def txs(self):
+        self.sp = self.x
+
     def jsr(self, adres):
         terugkeeradres = self.pc + 1
         hoge_byte = (terugkeeradres >> 8) & 0xFF
@@ -1509,17 +1564,13 @@ cpu = CPU()
 
 cpu.pc = 0x8000
 
-cpu.x = 50
+cpu.x = 0xFF
+cpu.sp = 0xFD
+
 
 cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
 
-cpu.memory[0x8000] = 0xEC
-cpu.memory[0x8001] = 0x00
-cpu.memory[0x8002] = 0x20
-
-cpu.memory[0x2000] = 50
-
-
+cpu.memory[0x8000] = 0x9A
 
 
 cpu.execute_instruction()
