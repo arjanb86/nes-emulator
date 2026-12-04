@@ -317,6 +317,38 @@ class CPU:
         elif opcode == 0xF1:
             waarde = self.fetch_byte()
             self.sbc_indirect_y(waarde)
+
+        elif opcode == 0xC9:
+            waarde = self.fetch_byte()
+            self.cmp(waarde)
+
+        elif opcode == 0xC5:
+            waarde = self.fetch_byte()
+            self.cmp_zero_page(waarde)
+
+        elif opcode == 0xD5:
+            waarde = self.fetch_byte()
+            self.cmp_zero_page_x(waarde)
+
+        elif opcode == 0xCD:
+            waarde = self.fetch_word()
+            self.cmp_absolute(waarde)
+
+        elif opcode == 0xDD:
+            waarde = self.fetch_word()
+            self.cmp_absolute_x(waarde)
+
+        elif opcode == 0xD9:
+            waarde = self.fetch_word()
+            self.cmp_absolute_y(waarde)
+
+        elif opcode == 0xC1:
+            waarde = self.fetch_byte()
+            self.cmp_indirect_x(waarde)
+
+        elif opcode == 0xD1:
+            waarde = self.fetch_byte()
+            self.cmp_indirect_y(waarde)
     
     def lda(self, waarde):
         self.a = waarde
@@ -462,6 +494,41 @@ class CPU:
         negative = (resultaat >> 7) & 1
 
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+    def cmp_zero_page(self, adres):
+        waarde = self.memory[adres]
+        self.cmp(waarde)
+
+    def cmp_zero_page_x(self, adres):
+        effectieve_adres = (adres + self.x) & 0xFF
+        waarde = self.memory[effectieve_adres]
+        self.cmp(waarde)
+
+    def cmp_absolute(self, adres):
+        waarde = self.memory[adres]
+        self.cmp(waarde)
+
+    def cmp_absolute_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.cmp(waarde)
+
+    def cmp_absolute_y(self, adres):
+        effectief_adres = (adres + self.y) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.cmp(waarde)
+
+    def cmp_indirect_y(self, adres):
+        effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.cmp(waarde)
+
+    def cmp_indirect_x(self, adres):
+        pointer_adres = (adres + self.x) & 0xFF
+        effectief_adres = self.lees_adres(pointer_adres) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.cmp(waarde)
+
 
     def cpx(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1427,14 +1494,13 @@ cpu.y = 5
 
 cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
 
-cpu.memory[0x8000] = 0xF1
+cpu.memory[0x8000] = 0xD1
 cpu.memory[0x8001] = 0x80
 
 cpu.memory[0x80] = 0x00
 cpu.memory[0x81] = 0x20
 
-cpu.memory[0x2005] = 20
-
+cpu.memory[0x2005] = 60
 
 
 cpu.execute_instruction()
@@ -1444,6 +1510,7 @@ carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_stat
 print("A:", cpu.a)
 print("PC:", hex(cpu.pc))
 print("Carry:", carry)
+print("Zero:", zero)
 print("Overflow:", overflow)
 print("Negative:", negative)
 
