@@ -253,6 +253,70 @@ class CPU:
         elif opcode == 0x51:
             waarde = self.fetch_byte()
             self.eor_indirect_y(waarde)
+
+        elif opcode == 0x69:
+            waarde = self.fetch_byte()
+            self.adc(waarde)
+
+        elif opcode == 0x65:
+            waarde = self.fetch_byte()
+            self.adc_zero_page(waarde)
+
+        elif opcode == 0x75:
+            waarde = self.fetch_byte()
+            self.adc_zero_page_x(waarde)
+
+        elif opcode == 0x6D:
+            waarde = self.fetch_word()
+            self.adc_absolute(waarde)
+
+        elif opcode == 0x7D:
+            waarde = self.fetch_word()
+            self.adc_absolute_x(waarde)
+
+        elif opcode == 0x79:
+            waarde = self.fetch_word()
+            self.adc_absolute_y(waarde)
+
+        elif opcode == 0x61:
+            waarde = self.fetch_byte()
+            self.adc_indirect_x(waarde)
+
+        elif opcode == 0x71:
+            waarde = self.fetch_byte()
+            self.adc_indirect_y(waarde)
+
+        elif opcode == 0xE9:
+            waarde = self.fetch_byte()
+            self.sbc(waarde)
+
+        elif opcode == 0xE5:
+            waarde = self.fetch_byte()
+            self.sbc_zero_page(waarde)
+
+        elif opcode == 0xF5:
+            waarde = self.fetch_byte()
+            self.sbc_zero_page_x(waarde)
+
+        elif opcode == 0xED:
+            waarde = self.fetch_word()
+            self.sbc_absolute(waarde)
+
+        elif opcode == 0xFD:
+            waarde = self.fetch_word()
+            self.sbc_absolute_x(waarde)
+
+        elif opcode == 0xF9:
+            waarde = self.fetch_word()
+            self.sbc_absolute_y(waarde)
+
+        elif opcode == 0xE1:
+            waarde = self.fetch_byte()
+            self.sbc_indirect_x(waarde)
+
+        elif opcode == 0xF1:
+            waarde = self.fetch_byte()
+            self.sbc_indirect_y(waarde)
     
     def lda(self, waarde):
         self.a = waarde
@@ -793,6 +857,40 @@ class CPU:
 
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
+    def adc_zero_page(self, adres):
+        waarde = self.memory[adres]
+        self.adc(waarde)
+
+    def adc_zero_page_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFF
+        waarde = self.memory[effectief_adres]
+        self.adc(waarde)
+
+    def adc_absolute(self, adres):
+        waarde = self.memory[adres]
+        self.adc(waarde)
+
+    def adc_absolute_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.adc(waarde)
+
+    def adc_absolute_y(self, adres):
+        effectief_adres = (adres + self.y) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.adc(waarde)
+
+    def adc_indirect_x(self, adres):
+        pointer_adres = (adres + self.x) & 0xFF
+        effectief_adres = self.lees_adres(pointer_adres) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.adc(waarde)
+
+    def adc_indirect_y(self, adres):
+        effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.adc(waarde)
+
     def sbc(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
         
@@ -822,6 +920,40 @@ class CPU:
             overflow = 0
 
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+    def sbc_zero_page(self, adres):
+        waarde = self.memory[adres]
+        self.sbc(waarde)
+
+    def sbc_zero_page_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFF
+        waarde = self.memory[effectief_adres]
+        self.sbc(waarde)
+
+    def sbc_absolute(self, adres):
+        waarde = self.memory[adres]
+        self.sbc(waarde)
+
+    def sbc_absolute_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.sbc(waarde)
+
+    def sbc_absolute_y(self, adres):
+        effectief_adres = (adres + self.y) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.sbc(waarde)
+
+    def sbc_indirect_x(self, adres):
+        pointer_adres = (adres + self.x) & 0xFF
+        effectief_adres = (self.lees_adres(pointer_adres)) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.sbc(waarde)
+
+    def sbc_indirect_y(self, adres):
+        effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.sbc(waarde)
 
     def dex(self):
         self.x = (self.x - 1) & 0xFF
@@ -1290,33 +1422,29 @@ cpu = CPU()
 
 cpu.pc = 0x8000
 
-cpu.a = 0b10101010
-cpu.y = 0x04
+cpu.a = 50
+cpu.y = 5
 
-cpu.memory[0x8000] = 0x51
+cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+
+cpu.memory[0x8000] = 0xF1
 cpu.memory[0x8001] = 0x80
 
 cpu.memory[0x80] = 0x00
 cpu.memory[0x81] = 0x20
 
-cpu.memory[0x2004] = 0b11110000
+cpu.memory[0x2005] = 20
+
 
 
 cpu.execute_instruction()
 
-print("A:", bin(cpu.a))
+carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+print("A:", cpu.a)
 print("PC:", hex(cpu.pc))
-
-
-# cpu.voer_programma_uit(programma)
-# print("A:", cpu.a)
-# print("X:", cpu.x)
-# print("Y:", cpu.y)
-# print("SP:", hex(cpu.sp))
-# print("PC:", cpu.pc)
-
-
-# print(test_alu.lees_status_register(cpu.status))
-
+print("Carry:", carry)
+print("Overflow:", overflow)
+print("Negative:", negative)
 
 
