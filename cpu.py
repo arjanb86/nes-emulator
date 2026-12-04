@@ -158,7 +158,62 @@ class CPU:
             waarde = self.fetch_byte()
             self.sty_zero_page_x(waarde)
 
+        elif opcode == 0x29:
+            waarde = self.fetch_byte()
+            self.and_(waarde)
 
+        elif opcode == 0x25:
+            waarde = self.fetch_byte()
+            self.and_zero_page(waarde)
+
+        elif opcode == 0x35:
+            waarde = self.fetch_byte()
+            self.and_zero_page_x(waarde)
+
+        elif opcode == 0x2D:
+            waarde = self.fetch_word()
+            self.and_absolute(waarde)
+
+        elif opcode == 0x3D:
+            waarde = self.fetch_word()
+            self.and_absolute_x(waarde)
+
+        elif opcode == 0x39:
+            waarde = self.fetch_word()
+            self.and_absolute_y(waarde)
+
+        elif opcode == 0x09:
+            waarde = self.fetch_byte()
+            self.ora(waarde)
+
+        elif opcode == 0x05:
+            waarde = self.fetch_byte()
+            self.ora_zero_page(waarde)
+
+        elif opcode == 0x15:
+            waarde = self.fetch_byte()
+            self.ora_zero_page_x(waarde)
+
+        elif opcode == 0x0D:
+            waarde = self.fetch_word()
+            self.ora_absolute(waarde)
+
+        elif opcode == 0x1d:
+            waarde = self.fetch_word()
+            self.ora_absolute_x(waarde)
+
+        elif opcode == 0x19:
+            waarde = self.fetch_word()
+            self.ora_absolute_y(waarde)
+
+        elif opcode == 0x01:
+            waarde = self.fetch_byte()
+            self.ora_indirect_x(waarde)
+
+        elif opcode == 0x11:
+            waarde = self.fetch_byte()
+            self.ora_indirect_y(waarde)
+    
     def lda(self, waarde):
         self.a = waarde
 
@@ -196,18 +251,18 @@ class CPU:
         self.lda(waarde)
 
     def lda_absolute_x(self, adres):
-        effectief_adres = self.memory[adres + self.x]
-        waarde = effectief_adres
+        effectief_adres = (adres + self.x) & 0xFFFF
+        waarde = self.memory[effectief_adres]
         self.lda(waarde)
 
     def ldy_absolute_x(self, adres):
-        effectief_adres = self.memory[adres + self.x]
-        waarde = effectief_adres
+        effectief_adres = (adres + self.x) & 0xFFFF
+        waarde = self.memory[effectief_adres]
         self.ldy(waarde)
 
     def lda_absolute_y(self, adres):
-        effectief_adres = self.memory[adres + self.y]
-        waarde = effectief_adres
+        effectief_adres = (adres + self.y) & 0xFFFF
+        waarde = self.memory[effectief_adres]
         self.lda(waarde)
 
     def ldx_absolute(self, adres):
@@ -219,8 +274,8 @@ class CPU:
         self.ldx(waarde)
 
     def ldx_absolute_y(self, adres):
-        effectief_adres = self.memory[adres + self.y]
-        waarde = effectief_adres
+        effectief_adres = (adres + self.y) & 0xFFFF
+        waarde = self.memory[effectief_adres]
         self.ldx(waarde)
 
     def lda_zero_page_x(self, adres):
@@ -229,7 +284,7 @@ class CPU:
         self.lda(waarde)
 
     def lda_indirect_y(self, adres):
-        effectief_adres = self.lees_adres(adres) + self.y
+        effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.lda(waarde)
 
@@ -252,11 +307,11 @@ class CPU:
         self.memory[adres] = self.a
 
     def sta_absolute_x(self, adres):
-        effectief_adres = adres + self.x
+        effectief_adres = (adres + self.x) & 0xFFFF
         self.memory[effectief_adres] = self.a
 
     def sta_absolute_y(self, adres):
-        effectief_adres = adres + self.y
+        effectief_adres = (adres + self.y) & 0xFFFF
         self.memory[effectief_adres] = self.a
 
     def sta_zero_page(self, adres):
@@ -468,6 +523,29 @@ class CPU:
 
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
+    def and_zero_page(self, adres):
+        waarde = self.memory[adres]
+        self.and_(waarde)
+
+    def and_zero_page_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFF
+        waarde = self.memory[effectief_adres]
+        self.and_(waarde)
+
+    def and_absolute(self, adres):
+        waarde = self.memory[adres]
+        self.and_(waarde)
+
+    def and_absolute_x(self, adres):
+        effectief_adres = (adres + self.x)  & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.and_(waarde)
+
+    def and_absolute_y(self, adres):
+        effectief_adres = (adres + self.y)  & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.and_(waarde)
+
     def ora(self, waarde):
         resultaat = test_alu.alu("OR", self.a, waarde)[0]
 
@@ -484,6 +562,40 @@ class CPU:
 
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
+    def ora_zero_page(self, adres):
+        waarde = self.memory[adres]
+        self.ora(waarde)
+
+    def ora_zero_page_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFF
+        waarde = self.memory[effectief_adres]
+        self.ora(waarde)
+
+    def ora_absolute(self, adres):
+        waarde = self.memory[adres]
+        self.ora(waarde)
+
+    def ora_absolute_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.ora(waarde)
+
+    def ora_absolute_y(self, adres):
+        effectief_adres = (adres + self.y) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.ora(waarde)
+
+    def ora_indirect_x(self, adres):
+        pointer_adres = (adres + self.x) & 0xFF
+        effectief_adres = self.lees_adres(pointer_adres) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.ora(waarde)
+
+    def ora_indirect_y(self, adres):
+        effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        self.ora(waarde)
+        
     def eor(self, waarde):
         resultaat = test_alu.alu("XOR", self.a, waarde)[0]
 
@@ -1093,19 +1205,23 @@ cpu = CPU()
 
 cpu.pc = 0x8000
 
-cpu.y = 0x42
-cpu.x = 0x05
+cpu.a = 0b10101010
+cpu.y = 0x04
 
-cpu.memory[0x8000] = 0x94
-cpu.memory[0x8001] = 0x10
+cpu.memory[0x8000] = 0x11
+cpu.memory[0x8001] = 0x80
 
+cpu.memory[0x80] = 0x00
+cpu.memory[0x81] = 0x20
+
+cpu.memory[0x2004] = 0b11110000
 
 
 cpu.execute_instruction()
 
-print("X:", hex(cpu.x))
+print("A:", bin(cpu.a))
 print("PC:", hex(cpu.pc))
-print (hex(cpu.memory[0x15]))
+
 
 # cpu.voer_programma_uit(programma)
 # print("A:", cpu.a)
