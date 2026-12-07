@@ -447,6 +447,28 @@ class CPU:
         elif opcode == 0x70:
             waarde = self.fetch_byte()
             self.bvs(waarde)
+
+        elif opcode == 0x18:
+            self.clc()
+
+        elif opcode == 0x38:
+            self.sec()
+
+        elif opcode == 0x58:
+            self.cli()
+
+        elif opcode == 0x78:
+            self.sei()
+
+        elif opcode == 0xB8:
+            self.clv()
+
+        elif opcode == 0xD8:
+            self.cld()
+
+        elif opcode == 0xF8:
+            self.sed()
+    
     
     def lda(self, waarde):
         self.a = waarde
@@ -1623,10 +1645,12 @@ cpu = CPU()
 cpu.pc = 0x8000
 
 
-cpu.memory[0x8000] = 0x30
-cpu.memory[0x8001] = 0xFC
+cpu.memory[0x8000] = 0xF8
 
 cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+
+carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+print("Decimal before:", decimal)
 
 cpu.execute_instruction()
 
@@ -1637,6 +1661,8 @@ print("Geheugen:", hex(cpu.memory[0x01FD]))
 print("PC:", hex(cpu.pc))
 print("Carry:", carry)
 print("Zero:", zero)
+print("Interrupt_disable:", interrupt_disable)
+print("Decimal:", decimal)
 print("Overflow:", overflow)
 print("Negative:", negative)
 
