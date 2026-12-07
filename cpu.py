@@ -391,6 +391,62 @@ class CPU:
 
         elif opcode == 0x9A:
             self.txs()
+
+        elif opcode == 0xE8:
+            self.inx()
+
+        elif opcode == 0xC8:
+            self.iny()
+
+        elif opcode == 0xCA:
+            self.dex()
+
+        elif opcode == 0x88:
+            self.dey()
+
+        elif opcode == 0x48:
+            self.pha()
+
+        elif opcode == 0x68:
+            self.pla()
+
+        elif opcode == 0x08:
+            self.php()
+
+        elif opcode == 0x28:
+            self.plp()
+
+        elif opcode == 0x90:
+            waarde = self.fetch_byte()
+            self.bcc(waarde)
+
+        elif opcode == 0xB0:
+            waarde = self.fetch_byte()
+            self.bcs(waarde)
+
+        elif opcode == 0xF0:
+            waarde = self.fetch_byte()
+            self.beq(waarde)
+
+        elif opcode == 0xD0:
+            waarde = self.fetch_byte()
+            self.bne(waarde)
+
+        elif opcode == 0x30:
+            waarde = self.fetch_byte()
+            self.bmi(waarde)
+
+        elif opcode == 0x10:
+            waarde = self.fetch_byte()
+            self.bpl(waarde)
+
+        elif opcode == 0x50:
+            waarde = self.fetch_byte()
+            self.bvc(waarde)
+
+        elif opcode == 0x70:
+            waarde = self.fetch_byte()
+            self.bvs(waarde)
     
     def lda(self, waarde):
         self.a = waarde
@@ -859,7 +915,7 @@ class CPU:
     def eor_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
         waarde = self.memory[effectief_adres]
-        self.ora(waarde)
+        self.eor(waarde)
 
     def eor_absolute(self, adres):
         waarde = self.memory[adres]
@@ -1206,65 +1262,67 @@ class CPU:
 
     def beq(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+        if adres & 0x80:
+            adres -= 0x100
+
         if zero == 1:
-            self.pc = adres
-        else:
-            self.pc += 1
+            self.pc = (self.pc + adres) & 0xFFFF
 
     def bne(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+        if adres & 0x80:
+            adres -= 0x100
+
         if zero == 0:
-            self.pc = adres
-        else:
-            self.pc += 1
+            self.pc = (self.pc + adres) & 0xFFFF
 
     def bcc(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
-
+        if adres & 0x80:
+            adres -= 0x100
+            
         if carry == 0:
-            self.pc = adres
-        else:
-            self.pc += 1
+            self.pc = (self.pc + adres) & 0xFFFF
 
     def bcs(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+        if adres & 0x80:
+            adres -= 0x100
 
         if carry == 1:
-            self.pc = adres
-        else:
-            self.pc += 1
+            self.pc = (self.pc + adres) & 0xFFFF
 
     def bmi(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+        if adres & 0x80:
+            adres -= 0x100
 
         if negative == 1:
-            self.pc = adres
-        else:
-            self.pc += 1
+            self.pc = (self.pc + adres) & 0xFFFF
 
     def bpl(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+        if adres & 0x80:
+            adres -= 0x100
 
         if negative == 0:
-            self.pc = adres
-        else:
-            self.pc += 1
+            self.pc = (self.pc + adres) & 0xFFFF
 
     def bvc(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+        if adres & 0x80:
+            adres -= 0x100
 
         if overflow == 0:
-            self.pc = adres
-        else:
-            self.pc += 1
+            self.pc = (self.pc + adres) & 0xFFFF
 
     def bvs(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+        if adres & 0x80:
+            adres -= 0x100
 
         if overflow == 1:
-            self.pc = adres
-        else:
-            self.pc += 1
+            self.pc = (self.pc + adres) & 0xFFFF
 
     def clc(self):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1564,20 +1622,18 @@ cpu = CPU()
 
 cpu.pc = 0x8000
 
-cpu.x = 0xFF
-cpu.sp = 0xFD
 
+cpu.memory[0x8000] = 0x30
+cpu.memory[0x8001] = 0xFC
 
 cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
-
-cpu.memory[0x8000] = 0x9A
-
 
 cpu.execute_instruction()
 
 carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
 
-print("X:", cpu.x)
+print("SP:", hex(cpu.sp))
+print("Geheugen:", hex(cpu.memory[0x01FD]))
 print("PC:", hex(cpu.pc))
 print("Carry:", carry)
 print("Zero:", zero)
