@@ -532,6 +532,17 @@ class CPU:
         elif opcode == 0x5E:
             waarde = self.fetch_word()
             self.lsr_absolute_x(waarde)
+
+        elif opcode == 0x2A:
+            self.rol()
+
+        elif opcode == 0x26:
+            waarde = self.fetch_byte()
+            self.rol_zero_page(waarde)
+
+        elif opcode == 0x36:
+            waarde = self.fetch_byte()
+            self.rol_zero_page_x(waarde)
     
     
     def lda(self, waarde):
@@ -1113,15 +1124,28 @@ class CPU:
         return resultaat
 
     def rol(self):
+        resultaat = self.rol_waarde(self.a)
+        self.a = resultaat
+
+    def rol_zero_page(self, adres):
+        waarde = self.memory[adres]
+        resultaat = self.rol_waarde(waarde)
+        self.memory[adres] = resultaat
+
+    def rol_zero_page_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFF
+        waarde = self.memory[effectief_adres]
+        resultaat = self.rol_waarde(waarde)
+        self.memory[effectief_adres] = resultaat
+
+    def rol_waarde(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
 
         oude_carry = carry
-        resultaat = ((self.a << 1) | oude_carry) & 0xFF
-
-        nieuwe_carry = (self.a >> 7) & 1
+        nieuwe_carry = (waarde >> 7) & 1
         carry = nieuwe_carry
 
-        self.a = resultaat
+        resultaat = ((waarde << 1) | oude_carry) & 0xFF
 
         if resultaat == 0:
             zero = 1
@@ -1131,6 +1155,8 @@ class CPU:
         negative = (resultaat >> 7) & 1
 
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+        return resultaat
 
     def ror(self):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1785,22 +1811,18 @@ programma = [
 cpu = CPU()
 
 cpu.pc = 0x8000
-cpu.x = 0x03
+cpu.a = 0b10000001
 
-cpu.memory[0x8000] = 0x5E
-cpu.memory[0x8001] = 0xFE
-cpu.memory[0x8002] = 0xFF
-
-cpu.memory[0x0001] = 0x01
+cpu.memory[0x8000] = 0x2A
 
 
-cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+cpu.status = test_alu.maak_status_register(1, 0, 0, 0, 0, 0)
 
 cpu.execute_instruction()
 
 carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
 
-print("A:", hex(cpu.a))
+print("A:", bin(cpu.a))
 print("PC:", hex(cpu.pc))
 print("Geheugenadres:", hex(cpu.memory[0x0001]))
 print("Carry:", carry)
