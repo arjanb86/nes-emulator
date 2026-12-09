@@ -32,6 +32,14 @@ class CPU:
         adres = (hoge_byte << 8) | lage_byte
         return adres
 
+    def lees_adres_indirect(self, adres):
+        lage_byte = self.memory[adres]
+        hoge_adres = (adres & 0xFF00) | ((adres + 1) & 0x00FF)
+        hoge_byte = self.memory[hoge_adres]
+
+        adres = (hoge_byte << 8) | lage_byte
+        return adres
+
     def fetch_byte(self):
         byte = self.memory[self.pc]
         self.pc = (self.pc + 1) & 0xFFFF
@@ -468,6 +476,62 @@ class CPU:
 
         elif opcode == 0xF8:
             self.sed()
+
+        elif opcode == 0x4C:
+            waarde = self.fetch_word()
+            self.jmp_absolute(waarde)
+
+        elif opcode == 0x6C:
+            waarde = self.fetch_word()
+            self.jmp_indirect(waarde)
+
+        elif opcode == 0x20:
+            waarde = self.fetch_word()
+            self.jsr(waarde)
+
+        elif opcode == 0x60:
+            self.rts()
+
+        elif opcode == 0x40:
+            self.rti()
+
+        elif opcode == 0x0A:
+            self.asl()
+
+        elif opcode == 0x06:
+            waarde = self.fetch_byte()
+            self.asl_zero_page(waarde)
+
+        elif opcode == 0x16:
+            waarde = self.fetch_byte()
+            self.asl_zero_page_x(waarde)
+
+        elif opcode == 0x0E:
+            waarde = self.fetch_word()
+            self.asl_absolute(waarde)
+
+        elif opcode == 0x1E:
+            waarde = self.fetch_word()
+            self.asl_absolute_x(waarde)
+
+        elif opcode == 0x4A:
+            self.lsr()
+
+        elif opcode == 0x46:
+            waarde = self.fetch_byte()
+            self.lsr_zero_page(waarde)
+
+        elif opcode == 0x56:
+            waarde = self.fetch_byte()
+            self.lsr_zero_page_x(waarde)
+
+        elif opcode == 0x4E:
+            waarde = self.fetch_word()
+            self.lsr_absolute(waarde)
+
+        elif opcode == 0x5E:
+            waarde = self.fetch_word()
+            self.lsr_absolute_x(waarde)
     
     
     def lda(self, waarde):
@@ -965,11 +1029,35 @@ class CPU:
         self.eor(waarde)
 
     def asl(self):
-        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
-        
-        resultaat, carry, _, _, _ = test_alu.alu("SHL", self.a, 0)
-
+        resultaat = self.asl_waarde(self.a)
         self.a = resultaat
+
+    def asl_zero_page(self, adres):
+        waarde = self.memory[adres]
+        resultaat = self.asl_waarde(waarde)
+        self.memory[adres] = resultaat
+
+    def asl_zero_page_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFF
+        waarde = self.memory[effectief_adres]
+        resultaat = self.asl_waarde(waarde)
+        self.memory[effectief_adres] = resultaat
+
+    def asl_absolute(self, adres):
+        waarde = self.memory[adres]
+        resultaat = self.asl_waarde(waarde)
+        self.memory[adres] = resultaat
+
+    def asl_absolute_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        resultaat = self.asl_waarde(waarde)
+        self.memory[effectief_adres] = resultaat
+        
+    def asl_waarde(self, waarde):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        resultaat, carry, _, _, _ = test_alu.alu("SHL", waarde, 0)
 
         if resultaat == 0:
             zero = 1
@@ -979,22 +1067,50 @@ class CPU:
         negative = (resultaat >> 7) & 1
 
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+        return resultaat
 
     def lsr(self):
+        resultaat = self.lsr_waarde(self.a)
+        self.a = resultaat
+
+    def lsr_zero_page(self, adres):
+        waarde = self.memory[adres]
+        resultaat = self.lsr_waarde(waarde)
+        self.memory[adres] = resultaat
+
+    def lsr_zero_page_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFF
+        waarde = self.memory[effectief_adres]
+        resultaat = self.lsr_waarde(waarde)
+        self.memory[effectief_adres] = resultaat
+
+    def lsr_absolute(self, adres):
+        waarde = self.memory[adres]
+        resultaat = self.lsr_waarde(waarde)
+        self.memory[adres] = resultaat
+
+    def lsr_absolute_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        resultaat = self.lsr_waarde(waarde)
+        self.memory[effectief_adres] = resultaat
+
+    def lsr_waarde(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
         
-        resultaat, carry, _, _, _ = test_alu.alu("SHR", self.a, 0)
-
-        self.a = resultaat
+        resultaat, carry, _, _, _ = test_alu.alu("SHR", waarde, 0)
 
         if resultaat == 0:
             zero = 1
         else:
             zero = 0
 
-        negative = (resultaat >> 7) & 1
+        negative = 0
 
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+        return resultaat
 
     def rol(self):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1238,6 +1354,25 @@ class CPU:
         self.status = self.status & 0xEF
         self.status = self.status | 0x20
 
+    def rti(self):
+        self.sp = (self.sp + 1) & 0xFF
+        adres = 0x0100 + self.sp
+        self.status = self.memory[adres]
+
+        self.status = self.status & 0xEF
+        self.status = self.status | 0x20
+
+        self.sp = (self.sp + 1) & 0xFF
+        adres = 0x0100 + self.sp
+        lage_byte = self.memory[adres]
+
+        self.sp = (self.sp + 1) & 0xFF
+        adres = 0x0100 + self.sp
+        hoge_byte = self.memory[adres]
+
+        terugkeeradres = (hoge_byte << 8) | lage_byte
+        self.pc = terugkeeradres
+
     def tsx(self):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
 
@@ -1255,8 +1390,15 @@ class CPU:
     def txs(self):
         self.sp = self.x
 
+    def jmp_absolute(self, adres):
+        self.pc = adres
+
+    def jmp_indirect(self, adres):
+        effectief_adres = self.lees_adres_indirect(adres)
+        self.pc = effectief_adres
+
     def jsr(self, adres):
-        terugkeeradres = self.pc + 1
+        terugkeeradres = self.pc - 1
         hoge_byte = (terugkeeradres >> 8) & 0xFF
         lage_byte = terugkeeradres & 0xFF
 
@@ -1280,7 +1422,7 @@ class CPU:
         hoge_byte = self.memory[stack_adres]
 
         terugkeeradres = (hoge_byte << 8) | lage_byte
-        self.pc = terugkeeradres
+        self.pc = terugkeeradres + 1
 
     def beq(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1643,22 +1785,24 @@ programma = [
 cpu = CPU()
 
 cpu.pc = 0x8000
+cpu.x = 0x03
 
+cpu.memory[0x8000] = 0x5E
+cpu.memory[0x8001] = 0xFE
+cpu.memory[0x8002] = 0xFF
 
-cpu.memory[0x8000] = 0xF8
+cpu.memory[0x0001] = 0x01
+
 
 cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
-
-carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
-print("Decimal before:", decimal)
 
 cpu.execute_instruction()
 
 carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
 
-print("SP:", hex(cpu.sp))
-print("Geheugen:", hex(cpu.memory[0x01FD]))
+print("A:", hex(cpu.a))
 print("PC:", hex(cpu.pc))
+print("Geheugenadres:", hex(cpu.memory[0x0001]))
 print("Carry:", carry)
 print("Zero:", zero)
 print("Interrupt_disable:", interrupt_disable)
