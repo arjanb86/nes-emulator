@@ -543,6 +543,17 @@ class CPU:
         elif opcode == 0x36:
             waarde = self.fetch_byte()
             self.rol_zero_page_x(waarde)
+
+        elif opcode == 0x2E:
+            waarde = self.fetch_word()
+            self.rol_absolute(waarde)
+
+        elif opcode == 0x3E:
+            waarde = self.fetch_word()
+            self.rol_absolute_x(waarde)
+
+        elif opcode == 0x6A:
+            self.ror()
     
     
     def lda(self, waarde):
@@ -1138,6 +1149,17 @@ class CPU:
         resultaat = self.rol_waarde(waarde)
         self.memory[effectief_adres] = resultaat
 
+    def rol_absolute(self, adres):
+        waarde = self.memory[adres]
+        resultaat = self.rol_waarde(waarde)
+        self.memory[adres] = resultaat
+
+    def rol_absolute_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        resultaat = self.rol_waarde(waarde)
+        self.memory[effectief_adres] = resultaat
+
     def rol_waarde(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
 
@@ -1159,14 +1181,17 @@ class CPU:
         return resultaat
 
     def ror(self):
+        resultaat = self.ror_waarde(self.a)
+        self.a = resultaat
+
+    def ror_waarde(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
 
         oude_carry = carry
-        resultaat = (oude_carry << 7 | (self.a >> 1)) & 0xFF
+        resultaat = (oude_carry << 7 | (waarde >> 1)) & 0xFF
 
-        nieuwe_carry = self.a & 1
+        nieuwe_carry = waarde & 1
         carry = nieuwe_carry
-        self.a = resultaat
 
         if resultaat == 0:
             zero = 1
@@ -1175,7 +1200,9 @@ class CPU:
 
         negative = (resultaat >> 7) & 1
 
-        self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+        self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)   
+
+        return resultaat     
 
     def adc(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1811,9 +1838,9 @@ programma = [
 cpu = CPU()
 
 cpu.pc = 0x8000
-cpu.a = 0b10000001
+cpu.a = 0b00000011
 
-cpu.memory[0x8000] = 0x2A
+cpu.memory[0x8000] = 0x6A
 
 
 cpu.status = test_alu.maak_status_register(1, 0, 0, 0, 0, 0)
