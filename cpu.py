@@ -554,6 +554,22 @@ class CPU:
 
         elif opcode == 0x6A:
             self.ror()
+
+        elif opcode == 0x66:
+            waarde = self.fetch_byte()
+            self.ror_zero_page(waarde)
+
+        elif opcode == 0x76:
+            waarde = self.fetch_byte()
+            self.ror_zero_page_x(waarde)
+
+        elif opcode == 0x6E:
+            waarde = self.fetch_word()
+            self.ror_absolute(waarde)
+
+        elif opcode == 0x7E:
+            waarde = self.fetch_word()
+            self.ror_absolute_x(waarde)
     
     
     def lda(self, waarde):
@@ -1183,6 +1199,28 @@ class CPU:
     def ror(self):
         resultaat = self.ror_waarde(self.a)
         self.a = resultaat
+
+    def ror_zero_page(self, adres):
+        waarde = self.memory[adres]
+        resultaat = self.ror_waarde(waarde)
+        self.memory[adres] = resultaat
+
+    def ror_zero_page_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFF
+        waarde = self.memory[effectief_adres]
+        resultaat = self.ror_waarde(waarde)
+        self.memory[effectief_adres] = resultaat
+
+    def ror_absolute(self, adres):
+        waarde = self.memory[adres]
+        resultaat = self.ror_waarde(waarde)
+        self.memory[adres] = resultaat
+
+    def ror_absolute_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        resultaat = self.ror_waarde(waarde)
+        self.memory[effectief_adres] = resultaat
 
     def ror_waarde(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1838,9 +1876,13 @@ programma = [
 cpu = CPU()
 
 cpu.pc = 0x8000
-cpu.a = 0b00000011
+cpu.x = 0x03
 
-cpu.memory[0x8000] = 0x6A
+cpu.memory[0x8000] = 0x7E
+cpu.memory[0x8001] = 0x00
+cpu.memory[0x8002] = 0x20
+
+cpu.memory[0x2003] = 0b00000011
 
 
 cpu.status = test_alu.maak_status_register(1, 0, 0, 0, 0, 0)
@@ -1851,7 +1893,7 @@ carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_stat
 
 print("A:", bin(cpu.a))
 print("PC:", hex(cpu.pc))
-print("Geheugenadres:", hex(cpu.memory[0x0001]))
+print("Geheugenadres:", bin(cpu.memory[0x2003]))
 print("Carry:", carry)
 print("Zero:", zero)
 print("Interrupt_disable:", interrupt_disable)
