@@ -102,6 +102,10 @@ class CPU:
             waarde = self.fetch_byte()
             self.lda_zero_page_x(waarde)
 
+        elif opcode == 0xA4:
+            waarde = self.fetch_byte()
+            self.ldy_zero_page(waarde)
+
         elif opcode == 0xB4:
             waarde = self.fetch_byte()
             self.ldy_zero_page_x(waarde)
@@ -158,9 +162,17 @@ class CPU:
             waarde = self.fetch_word()
             self.ldy_absolute_x(waarde)
 
+        elif opcode == 0x86:
+            waarde = self.fetch_word()
+            self.stx_zero_page(waarde)
+
         elif opcode == 0x96:
             waarde = self.fetch_byte()
             self.stx_zero_page_y(waarde)
+
+        elif opcode == 0x84:
+            waarde = self.fetch_byte()
+            self.sty_zero_page(waarde)
 
         elif opcode == 0x94:
             waarde = self.fetch_byte()
@@ -584,7 +596,7 @@ class CPU:
             self.inc_absolute(waarde)
 
         elif opcode == 0xFE:
-            waarde == self.fetch_word()
+            waarde = self.fetch_word()
             self.inc_absolute_x(waarde)
 
         elif opcode == 0xC6:
@@ -602,6 +614,14 @@ class CPU:
         elif opcode == 0xDE:
             waarde = self.fetch_word()
             self.dec_absolute_x(waarde)
+
+        elif opcode == 0x24:
+            waarde = self.fetch_byte()
+            self.bit(waarde)
+
+        elif opcode == 0x2C:
+            waarde = self.fetch_word()
+            self.bit(waarde)
     
     
     def lda(self, waarde):
@@ -623,6 +643,10 @@ class CPU:
         self.lda(waarde)
 
     def ldy_absolute(self, adres):
+        waarde = self.memory[adres]
+        self.ldy(waarde)
+
+    def ldy_zero_page(self, adres):
         waarde = self.memory[adres]
         self.ldy(waarde)
 
@@ -1968,9 +1992,13 @@ programma = [
 cpu = CPU()
 
 cpu.pc = 0x8000
-cpu.y = 0x00
+cpu.a = 0xFF
 
-cpu.memory[0x8000] = 0x88
+cpu.memory[0x8000] = 0x24
+cpu.memory[0x8001] = 0x42
+
+cpu.memory[0x42] = 0x40
+
 
 
 
@@ -1984,7 +2012,7 @@ carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_stat
 print("A:", bin(cpu.a))
 print("PC:", hex(cpu.pc))
 print("y:", hex(cpu.y))
-print("Geheugenadres:", hex(cpu.memory[0x2000]))
+print("Geheugenadres:", hex(cpu.memory[0xFF]))
 print("Carry:", carry)
 print("Zero:", zero)
 print("Interrupt_disable:", interrupt_disable)
