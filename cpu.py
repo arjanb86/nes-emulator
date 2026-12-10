@@ -570,6 +570,38 @@ class CPU:
         elif opcode == 0x7E:
             waarde = self.fetch_word()
             self.ror_absolute_x(waarde)
+
+        elif opcode == 0xE6:
+            waarde = self.fetch_byte()
+            self.inc_zero_page(waarde)
+
+        elif opcode == 0xF6:
+            waarde = self.fetch_byte()
+            self.inc_zero_page_x(waarde)
+
+        elif opcode == 0xEE:
+            waarde = self.fetch_word()
+            self.inc_absolute(waarde)
+
+        elif opcode == 0xFE:
+            waarde == self.fetch_word()
+            self.inc_absolute_x(waarde)
+
+        elif opcode == 0xC6:
+            waarde = self.fetch_byte()
+            self.dec_zero_page(waarde)
+
+        elif opcode == 0xD6:
+            waarde = self.fetch_byte()
+            self.dec_zero_page_x(waarde)
+
+        elif opcode == 0xCE:
+            waarde = self.fetch_word()
+            self.dec_absolute(waarde)
+
+        elif opcode == 0xDE:
+            waarde = self.fetch_word()
+            self.dec_absolute_x(waarde)
     
     
     def lda(self, waarde):
@@ -1240,7 +1272,83 @@ class CPU:
 
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)   
 
-        return resultaat     
+        return resultaat
+
+    def inc_zero_page(self, adres):
+        waarde = self.memory[adres]
+        resultaat = self.inc_waarde(waarde)
+        self.memory[adres] = resultaat
+
+    def inc_zero_page_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFF
+        waarde = self.memory[effectief_adres]
+        resultaat = self.inc_waarde(waarde)
+        self.memory[effectief_adres] = resultaat
+
+    def inc_absolute(self, adres):
+        waarde = self.memory[adres]
+        resultaat = self.inc_waarde(waarde)
+        self.memory[adres] = resultaat
+
+    def inc_absolute_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        resultaat = self.inc_waarde(waarde)
+        self.memory[effectief_adres] = resultaat
+
+    def inc_waarde(self, waarde):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        resultaat = (waarde + 1) & 0xFF
+
+        if resultaat == 0:
+            zero = 1
+        else:
+            zero = 0
+
+        negative = (resultaat >> 7) & 1
+
+        self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+        return resultaat
+
+    def dec_zero_page(self, adres):
+        waarde = self.memory[adres]
+        resultaat = self.dec_waarde(waarde)
+        self.memory[adres] = resultaat
+
+    def dec_zero_page_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFF
+        waarde = self.memory[effectief_adres]
+        resultaat = self.dec_waarde(waarde)
+        self.memory[effectief_adres] = resultaat
+
+    def dec_absolute(self, adres):
+        waarde = self.memory[adres]
+        resultaat = self.dec_waarde(waarde)
+        self.memory[adres] = resultaat
+
+    def dec_absolute_x(self, adres):
+        effectief_adres = (adres + self.x) & 0xFFFF
+        waarde = self.memory[effectief_adres]
+        resultaat = self.dec_waarde(waarde)
+        self.memory[effectief_adres] = resultaat
+
+    def dec_waarde(self, waarde):
+        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
+
+        resultaat = (waarde -1) & 0xFF
+
+        if resultaat == 0:
+            zero = 1
+        else:
+            zero = 0
+
+        negative = (resultaat >> 7) & 1
+
+        self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
+
+        return resultaat
 
     def adc(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1390,22 +1498,6 @@ class CPU:
             zero = 0
 
         negative = (self.y >> 7) & 1
-
-        self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
-
-    def dec(self, adres):
-        carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
-
-        waarde = self.memory[adres]
-        waarde = (waarde -1) & 0xFF
-        self.memory[adres] = waarde
-
-        if waarde == 0:
-            zero = 1
-        else:
-            zero = 0
-
-        negative = (waarde >> 7) & 1
 
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
@@ -1876,16 +1968,14 @@ programma = [
 cpu = CPU()
 
 cpu.pc = 0x8000
-cpu.x = 0x03
+cpu.y = 0x00
 
-cpu.memory[0x8000] = 0x7E
-cpu.memory[0x8001] = 0x00
-cpu.memory[0x8002] = 0x20
-
-cpu.memory[0x2003] = 0b00000011
+cpu.memory[0x8000] = 0x88
 
 
-cpu.status = test_alu.maak_status_register(1, 0, 0, 0, 0, 0)
+
+
+cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
 
 cpu.execute_instruction()
 
@@ -1893,7 +1983,8 @@ carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_stat
 
 print("A:", bin(cpu.a))
 print("PC:", hex(cpu.pc))
-print("Geheugenadres:", bin(cpu.memory[0x2003]))
+print("y:", hex(cpu.y))
+print("Geheugenadres:", hex(cpu.memory[0x2000]))
 print("Carry:", carry)
 print("Zero:", zero)
 print("Interrupt_disable:", interrupt_disable)
