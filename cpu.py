@@ -163,7 +163,7 @@ class CPU:
             self.ldy_absolute_x(waarde)
 
         elif opcode == 0x86:
-            waarde = self.fetch_word()
+            waarde = self.fetch_byte()
             self.stx_zero_page(waarde)
 
         elif opcode == 0x96:
@@ -625,6 +625,9 @@ class CPU:
 
         elif opcode == 0x00:
             self.brk()
+
+        elif opcode == 0xEA:
+            self.nop()
     
     
     def lda(self, waarde):
@@ -2013,39 +2016,35 @@ programma = [
     ("INY", 0),
 ]
 
+if __name__ == "__main__":
+    cpu = CPU()
 
-cpu = CPU()
+    cpu.pc = 0x8000
+    cpu.sp = 0xFD
 
-cpu.pc = 0x8000
-cpu.sp = 0xFD
-cpu.status = 0x00
-
-cpu.memory[0x8000] = 0x00
-cpu.memory[0x8001] = 0xEA
-
-cpu.memory[0xFFFE] = 0x00
-cpu.memory[0xFFFF] = 0x90
+    cpu.memory[0x8000] = 0xEA
+    cpu.memory[0x8001] = 0xEA
 
 
 
-cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+    cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
 
-cpu.execute_instruction()
+    cpu.execute_instruction()
 
-carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
 
-print("A:", bin(cpu.a))
-print("PC:", hex(cpu.pc))
-print("SP:", hex(cpu.sp))
-print("SP 0xFD:", hex(cpu.memory[0x01FD]))
-print("SP 0xFC:", hex(cpu.memory[0x01FC]))
-print("SP 0xFB:", hex(cpu.memory[0x01FB]))
+    print("A:", bin(cpu.a))
+    print("PC:", hex(cpu.pc))
+    print("SP:", hex(cpu.sp))
+    print("SP 0xFD:", hex(cpu.memory[0x01FD]))
+    print("SP 0xFC:", hex(cpu.memory[0x01FC]))
+    print("SP 0xFB:", hex(cpu.memory[0x01FB]))
 
-print("Carry:", carry)
-print("Zero:", zero)
-print("Interrupt_disable:", interrupt_disable)
-print("Decimal:", decimal)
-print("Overflow:", overflow)
-print("Negative:", negative)
+    print("Carry:", carry)
+    print("Zero:", zero)
+    print("Interrupt_disable:", interrupt_disable)
+    print("Decimal:", decimal)
+    print("Overflow:", overflow)
+    print("Negative:", negative)
 
 
