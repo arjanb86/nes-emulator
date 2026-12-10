@@ -622,6 +622,9 @@ class CPU:
         elif opcode == 0x2C:
             waarde = self.fetch_word()
             self.bit(waarde)
+
+        elif opcode == 0x00:
+            self.brk()
     
     
     def lda(self, waarde):
@@ -1561,6 +1564,28 @@ class CPU:
         self.status = self.status & 0xEF
         self.status = self.status | 0x20
 
+    def brk(self):
+        terugkeeradres = (self.pc + 1) & 0xFFFF
+        hoge_byte = (terugkeeradres >> 8) & 0xFF
+        lage_byte = terugkeeradres & 0xFF
+
+        adres = 0x0100 + self.sp
+        self.memory[adres] = hoge_byte
+        self.sp = (self.sp - 1) & 0xFF
+
+        adres = 0x0100 + self.sp
+        self.memory[adres] = lage_byte
+        self.sp = (self.sp - 1) & 0xFF
+        
+        self.php()
+
+        self.status = self.status | 0x04
+
+        vector_lage_byte = self.memory[0xFFFE]
+        vector_hoge_byte = self.memory[0xFFFF]
+
+        self.pc = (vector_hoge_byte << 8) | vector_lage_byte
+
     def rti(self):
         self.sp = (self.sp + 1) & 0xFF
         adres = 0x0100 + self.sp
@@ -1992,14 +2017,14 @@ programma = [
 cpu = CPU()
 
 cpu.pc = 0x8000
-cpu.a = 0xFF
+cpu.sp = 0xFD
+cpu.status = 0x00
 
-cpu.memory[0x8000] = 0x24
-cpu.memory[0x8001] = 0x42
+cpu.memory[0x8000] = 0x00
+cpu.memory[0x8001] = 0xEA
 
-cpu.memory[0x42] = 0x40
-
-
+cpu.memory[0xFFFE] = 0x00
+cpu.memory[0xFFFF] = 0x90
 
 
 
@@ -2011,8 +2036,11 @@ carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_stat
 
 print("A:", bin(cpu.a))
 print("PC:", hex(cpu.pc))
-print("y:", hex(cpu.y))
-print("Geheugenadres:", hex(cpu.memory[0xFF]))
+print("SP:", hex(cpu.sp))
+print("SP 0xFD:", hex(cpu.memory[0x01FD]))
+print("SP 0xFC:", hex(cpu.memory[0x01FC]))
+print("SP 0xFB:", hex(cpu.memory[0x01FB]))
+
 print("Carry:", carry)
 print("Zero:", zero)
 print("Interrupt_disable:", interrupt_disable)
