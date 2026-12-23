@@ -3605,8 +3605,6 @@ def test_dey():
     assert negative == 1
     assert overflow == 0
 
-test_dey()
-
 def test_dey_zero():
     cpu = CPU()
 
@@ -3653,3 +3651,588 @@ def test_dey_negative():
     assert negative == 1
     assert overflow == 0
 
+def test_tax():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x42
+    cpu.x = 0x10
+
+    cpu.memory[0x8000] = 0xAA
+
+    cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x42
+    assert cpu.x == 0x42
+    assert carry == 0
+    assert zero == 0
+    assert negative == 0
+    assert overflow == 0
+
+def test_tax_zero():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x00
+    cpu.x = 0x10
+
+    cpu.memory[0x8000] = 0xAA
+
+    cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x00
+    assert cpu.x == 0x00
+    assert carry == 0
+    assert zero == 1
+    assert negative == 0
+    assert overflow == 0
+
+def test_tax_negative():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x80
+    cpu.x = 0x10
+
+    cpu.memory[0x8000] = 0xAA
+
+    cpu.status = test_alu.maak_status_register(0, 1, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x80
+    assert cpu.x == 0x80
+    assert carry == 0
+    assert zero == 0
+    assert negative == 1
+    assert overflow == 0
+
+def test_tay():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x42
+    cpu.y = 0x10
+
+    cpu.memory[0x8000] = 0xA8
+
+    cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x42
+    assert cpu.y == 0x42
+    assert carry == 0
+    assert zero == 0
+    assert negative == 0
+    assert overflow == 0
+
+def test_tay_zero():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x00
+    cpu.y = 0x10
+
+    cpu.memory[0x8000] = 0xA8
+
+    cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x00
+    assert cpu.y == 0x00
+    assert carry == 0
+    assert zero == 1
+    assert negative == 0
+    assert overflow == 0
+
+def test_tay_negative():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x80
+    cpu.y = 0x10
+
+    cpu.memory[0x8000] = 0xA8
+
+    cpu.status = test_alu.maak_status_register(0, 1, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x80
+    assert cpu.y == 0x80
+    assert carry == 0
+    assert zero == 0
+    assert negative == 1
+    assert overflow == 0
+
+def test_txa():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x10
+    cpu.x = 0x42
+
+    cpu.memory[0x8000] = 0x8A
+
+    cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x42
+    assert cpu.x == 0x42
+    assert carry == 0
+    assert zero == 0
+    assert negative == 0
+    assert overflow == 0
+
+def test_txa_zero():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x10
+    cpu.x = 0x00
+
+    cpu.memory[0x8000] = 0x8A
+
+    cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x00
+    assert cpu.x == 0x00
+    assert carry == 0
+    assert zero == 1
+    assert negative == 0
+    assert overflow == 0
+
+def test_txa_negative():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x10
+    cpu.x = 0x80
+
+    cpu.memory[0x8000] = 0x8A
+
+    cpu.status = test_alu.maak_status_register(0, 1, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x80
+    assert cpu.x == 0x80
+    assert carry == 0
+    assert zero == 0
+    assert negative == 1
+    assert overflow == 0
+
+def test_tya():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x10
+    cpu.y = 0x42
+
+    cpu.memory[0x8000] = 0x98
+
+    cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x42
+    assert cpu.y == 0x42
+    assert carry == 0
+    assert zero == 0
+    assert negative == 0
+    assert overflow == 0
+
+def test_tya_zero():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x10
+    cpu.y = 0x00
+
+    cpu.memory[0x8000] = 0x98
+
+    cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x00
+    assert cpu.y == 0x00
+    assert carry == 0
+    assert zero == 1
+    assert negative == 0
+    assert overflow == 0
+
+def test_tya_negative():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x10
+    cpu.y = 0x80
+
+    cpu.memory[0x8000] = 0x98
+
+    cpu.status = test_alu.maak_status_register(0, 1, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x80
+    assert cpu.y == 0x80
+    assert carry == 0
+    assert zero == 0
+    assert negative == 1
+    assert overflow == 0
+
+def test_tsx():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x42
+    cpu.sp = 0xFD
+    cpu.x = 0x10
+
+    cpu.memory[0x8000] = 0xBA
+
+    cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x42
+    assert cpu.x == 0xFD
+    assert carry == 0
+    assert zero == 0
+    assert negative == 1
+    assert overflow == 0
+
+def test_tsx_zero():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x00
+    cpu.sp = 0x00
+    cpu.x = 0x10
+
+    cpu.memory[0x8000] = 0xBA
+
+    cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x00
+    assert cpu.x == 0x00
+    assert carry == 0
+    assert zero == 1
+    assert negative == 0
+    assert overflow == 0
+
+def test_tsx_negative():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x80
+    cpu.sp = 0x80
+    cpu.x = 0x10
+
+    cpu.memory[0x8000] = 0xBA
+
+    cpu.status = test_alu.maak_status_register(0, 1, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x80
+    assert cpu.x == 0x80
+    assert carry == 0
+    assert zero == 0
+    assert negative == 1
+    assert overflow == 0
+
+def test_txs():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x42
+    cpu.sp = 0xFD
+    cpu.x = 0x42
+
+    cpu.memory[0x8000] = 0x9A
+
+    cpu.status = test_alu.maak_status_register(0, 0, 0, 0, 0, 0)
+
+    oude_status = cpu.status
+    cpu.execute_instruction()
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x42
+    assert cpu.x == 0x42
+    assert cpu.sp == 0x42
+    assert cpu.status == oude_status
+
+def test_txs_zero():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x25
+    cpu.sp = 0xFD
+    cpu.x = 0x00
+
+    cpu.memory[0x8000] = 0x9A
+
+    cpu.status = test_alu.maak_status_register(0, 1, 0, 0, 0, 1)
+
+    oude_status = cpu.status
+    cpu.execute_instruction()
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x25
+    assert cpu.x == 0x00
+    assert cpu.sp == 0x00
+    assert cpu.status == oude_status
+
+def test_pha():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x42
+    cpu.sp = 0xFD
+
+    cpu.memory[0x8000] = 0x48
+
+    cpu.status = test_alu.maak_status_register(1, 0, 0, 0, 1, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x42
+    assert cpu.sp == 0xFC
+    assert cpu.memory[0x01FD] == 0x42
+    assert carry == 1
+    assert zero == 0
+    assert negative == 0
+    assert overflow == 1
+
+def test_pha_wraparound():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x80
+    cpu.sp = 0x00
+
+    cpu.memory[0x8000] = 0x48
+
+    cpu.status = test_alu.maak_status_register(1, 0, 0, 0, 1, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x80
+    assert cpu.sp == 0xFF
+    assert cpu.memory[0x0100] == 0x80
+    assert carry == 1
+    assert zero == 0
+    assert negative == 0
+    assert overflow == 1
+
+def test_pla():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x00
+    cpu.sp = 0xFC
+
+    cpu.memory[0x8000] = 0x68
+
+    cpu.memory[0x01FD] = 0x42
+
+    cpu.status = test_alu.maak_status_register(1, 0, 0, 0, 1, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x42
+    assert cpu.sp == 0xFD
+    assert carry == 1
+    assert zero == 0
+    assert negative == 0
+    assert overflow == 1
+
+def test_pla_nulwaarde():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x00
+    cpu.sp = 0xFC
+
+    cpu.memory[0x8000] = 0x68
+
+    cpu.memory[0x01FD] = 0x42
+
+    cpu.status = test_alu.maak_status_register(1, 0, 0, 0, 1, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x42
+    assert cpu.sp == 0xFD
+    assert carry == 1
+    assert zero == 0
+    assert negative == 0
+    assert overflow == 1
+
+def test_pla_negative():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x00
+    cpu.sp = 0xFF
+
+    cpu.memory[0x8000] = 0x68
+
+    cpu.memory[0x0100] = 0x80
+
+    cpu.status = test_alu.maak_status_register(1, 0, 0, 0, 1, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x80
+    assert cpu.sp == 0x00
+    assert carry == 1
+    assert zero == 0
+    assert negative == 1
+    assert overflow == 1
+
+def test_php():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.sp = 0xFD
+    cpu.status = 0x01
+
+    cpu.memory[0x8000] = 0x08
+
+    cpu.execute_instruction()
+
+    assert cpu.pc == 0x8001
+    assert cpu.sp == 0xFC
+    assert cpu.status == 0x01
+    assert cpu.memory[0x01FD] == 0b00110001
+
+def test_php_wraparound():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.sp = 0x00
+    cpu.status = 0xC5
+
+    cpu.memory[0x8000] = 0x08
+
+    cpu.execute_instruction()
+
+    assert cpu.pc == 0x8001
+    assert cpu.sp == 0xFF
+    assert cpu.status == 0xC5
+    assert cpu.memory[0x0100] == 0xF5
+
+def test_plp():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.sp = 0xFC
+    cpu.status = 0x20
+
+    cpu.memory[0x8000] = 0x28
+
+    cpu.memory[0x01FD] = 0xD5
+
+    cpu.execute_instruction()
+
+    assert cpu.pc == 0x8001
+    assert cpu.sp == 0xFD
+    assert cpu.status == 0xE5
+    assert cpu.memory[0x01FD] == 0xD5
+
+def test_clc():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.a = 0x42
+
+    cpu.memory[0x8000] = 0x18
+
+    cpu.status = test_alu.maak_status_register(1, 0, 0, 0, 0, 0)
+
+    cpu.execute_instruction()
+
+    carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(cpu.status)
+
+    assert cpu.pc == 0x8001
+    assert cpu.a == 0x42
+    assert carry == 0
+    assert zero == 0
+    assert negative == 0
+    assert overflow == 0
+
+test_clc()
