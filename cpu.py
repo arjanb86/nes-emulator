@@ -1,4 +1,5 @@
 import test_alu
+from opcodes import OPCODE_CYCLES
 
 class CPU:
     def __init__(self):
@@ -9,6 +10,7 @@ class CPU:
         self.sp = 0xFD
         self.status = 0
         self.memory = [0] * 65536
+        self.cycles = 0
 
     def execute_alu(self, operatie, register, waarde, bestemming):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -53,6 +55,7 @@ class CPU:
 
     def execute_instruction(self):
         opcode = self.fetch_byte()
+        self.cycles += OPCODE_CYCLES.get(opcode, 0)
 
         if opcode == 0xA9:
             waarde = self.fetch_byte()

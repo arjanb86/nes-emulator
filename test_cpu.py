@@ -4977,3 +4977,57 @@ def test_nop():
     assert cpu.y == 0x15
     assert cpu.sp == 0xFD
     assert cpu.status == 0xE5
+
+def test_nop_cycles():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+
+    cpu.memory[0x8000] = 0xEA
+    cpu.memory[0x8001] = 0xEA
+    cpu.memory[0x8002] = 0xEA
+
+    assert cpu.cycles == 0
+    cpu.execute_instruction()
+    assert cpu.cycles == 2
+    cpu.execute_instruction()
+    assert cpu.cycles == 4
+    cpu.execute_instruction()
+    assert cpu.cycles == 6
+
+def test_mixed_instruction_cycles():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+
+    cpu.memory[0x8000] = 0xA9
+    cpu.memory[0x8001] = 0x42
+    cpu.memory[0x8002] = 0xA5
+    cpu.memory[0x8003] = 0xFF
+    cpu.memory[0x8004] = 0xAD
+    cpu.memory[0x8005] = 0x34
+    cpu.memory[0x8006] = 0x12
+    cpu.memory[0x8007] = 0xEA
+
+    cpu.memory[0x00FF] = 0x80
+    cpu.memory[0x1234] = 0x15
+
+    assert cpu.cycles == 0
+    assert cpu.pc == 0x8000
+    assert cpu.a == 0x00
+    cpu.execute_instruction()
+    assert cpu.cycles == 2
+    assert cpu.pc == 0x8002
+    assert cpu.a == 0x42
+    cpu.execute_instruction()
+    assert cpu.cycles == 5
+    assert cpu.pc == 0x8004
+    assert cpu.a == 0x80
+    cpu.execute_instruction()
+    assert cpu.cycles == 9
+    assert cpu.pc == 0x8007
+    assert cpu.a == 0x15
+    cpu.execute_instruction()
+    assert cpu.cycles == 11
+    assert cpu.pc == 0x8008
+    assert cpu.a == 0x15
