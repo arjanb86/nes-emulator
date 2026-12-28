@@ -4978,3 +4978,32 @@ def test_nop():
     assert cpu.y == 0x15
     assert cpu.sp == 0xFD
     assert cpu.status == 0xE5
+
+def test_cpu_shared_memory():
+    cpu = CPU()
+
+    cpu.memory[0x8000] = 0x42
+
+    assert cpu.bus.read(0x8000) == 0x42
+
+    cpu.bus.write(0x8000, 0x80)
+
+    assert cpu.memory[0x8000] == 0x80
+
+def test_rts_wraparound():
+    cpu = CPU()
+
+    cpu.pc = 0x8000
+    cpu.sp = 0xFB
+
+    cpu.memory[0x8000] = 0x60
+
+    cpu.memory[0x01FC] = 0xFF
+    cpu.memory[0x01FD] = 0xFF
+
+    cpu.execute_instruction()
+
+    assert cpu.pc == 0x0000
+    assert cpu.sp == 0xFD
+
+

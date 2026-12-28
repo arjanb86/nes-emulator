@@ -1,16 +1,24 @@
 import test_alu
 from opcodes import OPCODE_CYCLES
+from bus import FlatMemoryBus
 
 class CPU:
-    def __init__(self):
+    def __init__(self, bus=None):
         self.a = 0
         self.x = 0
         self.y = 0
         self.pc = 0
         self.sp = 0xFD
         self.status = 0
-        self.memory = [0] * 65536
         self.cycles = 0
+
+        if bus is None:
+            self.bus = FlatMemoryBus()
+        else:
+            self.bus = bus
+
+        if isinstance(self.bus, FlatMemoryBus):
+            self.memory = self.bus.memory
 
     def execute_alu(self, operatie, register, waarde, bestemming):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -27,23 +35,23 @@ class CPU:
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
     def lees_adres(self, adres):
-        lage_byte = self.memory[adres]
+        lage_byte = self.bus.read(adres)
         hoge_adres = (adres + 1) & 0xFF
-        hoge_byte = self.memory[hoge_adres]
+        hoge_byte = self.bus.read(hoge_adres)
 
         adres = (hoge_byte << 8) | lage_byte
         return adres
 
     def lees_adres_indirect(self, adres):
-        lage_byte = self.memory[adres]
+        lage_byte = self.bus.read(adres)
         hoge_adres = (adres & 0xFF00) | ((adres + 1) & 0x00FF)
-        hoge_byte = self.memory[hoge_adres]
+        hoge_byte = self.bus.read(hoge_adres)
 
         adres = (hoge_byte << 8) | lage_byte
         return adres
 
     def fetch_byte(self):
-        byte = self.memory[self.pc]
+        byte = self.bus.read(self.pc)
         self.pc = (self.pc + 1) & 0xFFFF
         return byte
 
@@ -66,6 +74,17 @@ class CPU:
             self.cycles += 1
             if self.page_crossed(old_pc, self.pc):
                 self.cycles += 1
+
+    def push(self, waarde):
+        adres = 0x0100 + self.sp
+        self.bus.write(adres, waarde)
+        self.sp = (self.sp - 1) & 0xFF
+
+    def pull(self):
+        self.sp = (self.sp + 1) & 0xFF
+        adres = 0x0100 + self.sp
+        waarde = self.bus.read(adres)
+        return waarde
 
     def execute_instruction(self):
         opcode = self.fetch_byte()
@@ -1625,16 +1644,12 @@ class CPU:
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
     def pha(self):
-        adres = 0x0100 + self.sp
-        self.memory[adres] = self.a
-        self.sp = (self.sp - 1) & 0xFF
+        self.push(self.a)
 
     def pla(self):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
 
-        self.sp = (self.sp + 1) & 0xFF
-        adres = 0x0100 + self.sp
-        waarde = self.memory[adres]
+        waarde = self.pull()
         self.a = waarde
 
         if waarde == 0:
@@ -1648,14 +1663,10 @@ class CPU:
 
     def php(self):
         status_op_stack = self.status | 0x30
-        adres = 0x0100 + self.sp
-        self.memory[adres] = status_op_stack
-        self.sp = (self.sp - 1) & 0xFF
+        self.push(status_op_stack)
 
     def plp(self):
-        self.sp = (self.sp + 1) & 0xFF
-        adres = 0x0100 + self.sp
-        self.status = self.memory[adres]
+        self.status = self.pull()
 
         self.status = self.status & 0xEF
         self.status = self.status | 0x20
@@ -1729,28 +1740,18 @@ class CPU:
         terugkeeradres = self.pc - 1
         hoge_byte = (terugkeeradres >> 8) & 0xFF
         lage_byte = terugkeeradres & 0xFF
-
-        stack_adres = 0x0100 + self.sp
-        self.memory[stack_adres] = hoge_byte
-        self.sp = (self.sp - 1) & 0xFF
-
-        stack_adres = 0x0100 + self.sp
-        self.memory[stack_adres] = lage_byte
-        self.sp = (self.sp - 1) & 0xFF
+        
+        self.push(hoge_byte)
+        self.push(lage_byte)
 
         self.pc = adres
 
     def rts(self):
-        self.sp = (self.sp + 1) & 0xFF
-        stack_adres = 0x0100 + self.sp
-        lage_byte = self.memory[stack_adres]
-
-        self.sp = (self.sp + 1) & 0xFF
-        stack_adres = 0x0100 + self.sp
-        hoge_byte = self.memory[stack_adres]
+        lage_byte = self.pull()
+        hoge_byte = self.pull()
 
         terugkeeradres = (hoge_byte << 8) | lage_byte
-        self.pc = terugkeeradres + 1
+        self.pc = (terugkeeradres + 1) & 0xFFFF
 
     def beq(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1789,7 +1790,7 @@ class CPU:
 
     def bvs(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
-        
+
         self.branch(adres, overflow == 1)
 
     def clc(self):
