@@ -53,9 +53,23 @@ class CPU:
         adres = (hoge_byte << 8) | lage_byte
         return adres
 
+    def page_crossed(self, basis_adres, effectief_adres):
+        return (basis_adres & 0xFF00) != (effectief_adres & 0xFF00)
+
+    def branch(self, adres, conditie):
+        if adres & 0x80:
+            adres -= 0x100
+            
+        if conditie:
+            old_pc = self.pc
+            self.pc = (self.pc + adres) & 0xFFFF
+            self.cycles += 1
+            if self.page_crossed(old_pc, self.pc):
+                self.cycles += 1
+
     def execute_instruction(self):
         opcode = self.fetch_byte()
-        self.cycles += OPCODE_CYCLES.get(opcode, 0)
+        self.cycles += OPCODE_CYCLES[opcode]
 
         if opcode == 0xA9:
             waarde = self.fetch_byte()
@@ -678,15 +692,24 @@ class CPU:
         waarde = self.memory[effectief_adres]
         self.lda(waarde)
 
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
+
     def ldy_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.ldy(waarde)
 
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
+
     def lda_absolute_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.lda(waarde)
+
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
 
     def ldx_absolute(self, adres):
         waarde = self.memory[adres]
@@ -701,15 +724,22 @@ class CPU:
         waarde = self.memory[effectief_adres]
         self.ldx(waarde)
 
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
+
     def lda_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
         waarde = self.memory[effectief_adres]
         self.lda(waarde)
 
     def lda_indirect_y(self, adres):
-        effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
+        basis_adres = (self.lees_adres(adres))
+        effectief_adres = (basis_adres + self.y) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.lda(waarde)
+
+        if self.page_crossed(basis_adres, effectief_adres):
+            self.cycles += 1
 
     def lda_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
@@ -800,15 +830,25 @@ class CPU:
         waarde = self.memory[effectief_adres]
         self.cmp(waarde)
 
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
+
     def cmp_absolute_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.cmp(waarde)
 
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
+
     def cmp_indirect_y(self, adres):
+        basis_adres = self.lees_adres(adres)
         effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.cmp(waarde)
+
+        if self.page_crossed(basis_adres, effectief_adres):
+            self.cycles += 1
 
     def cmp_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
@@ -1015,10 +1055,16 @@ class CPU:
         waarde = self.memory[effectief_adres]
         self.and_(waarde)
 
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
+
     def and_absolute_y(self, adres):
         effectief_adres = (adres + self.y)  & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.and_(waarde)
+
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
 
     def and_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
@@ -1027,9 +1073,13 @@ class CPU:
         self.and_(waarde)
 
     def and_indirect_y(self, adres):
-        effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
+        basis_adres = (self.lees_adres(adres))
+        effectief_adres = (basis_adres + self.y) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.and_(waarde)
+
+        if self.page_crossed(basis_adres, effectief_adres):
+            self.cycles += 1
 
     def ora(self, waarde):
         resultaat = test_alu.alu("OR", self.a, waarde)[0]
@@ -1065,10 +1115,16 @@ class CPU:
         waarde = self.memory[effectief_adres]
         self.ora(waarde)
 
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
+
     def ora_absolute_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.ora(waarde)
+
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
 
     def ora_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
@@ -1077,9 +1133,13 @@ class CPU:
         self.ora(waarde)
 
     def ora_indirect_y(self, adres):
-        effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
+        basis_adres = self.lees_adres(adres)
+        effectief_adres = (basis_adres + self.y) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.ora(waarde)
+
+        if self.page_crossed(basis_adres, effectief_adres):
+            self.cycles += 1
         
     def eor(self, waarde):
         resultaat = test_alu.alu("XOR", self.a, waarde)[0]
@@ -1115,10 +1175,16 @@ class CPU:
         waarde = self.memory[effectief_adres]
         self.eor(waarde)
 
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
+
     def eor_absolute_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.eor(waarde)
+
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
 
     def eor_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
@@ -1127,9 +1193,13 @@ class CPU:
         self.eor(waarde)
 
     def eor_indirect_y(self, adres):
+        basis_adres = self.lees_adres(adres)
         effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.eor(waarde)
+
+        if self.page_crossed(basis_adres, effectief_adres):
+            self.cycles += 1
 
     def asl(self):
         resultaat = self.asl_waarde(self.a)
@@ -1426,10 +1496,16 @@ class CPU:
         waarde = self.memory[effectief_adres]
         self.adc(waarde)
 
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
+
     def adc_absolute_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.adc(waarde)
+
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
 
     def adc_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
@@ -1438,9 +1514,13 @@ class CPU:
         self.adc(waarde)
 
     def adc_indirect_y(self, adres):
-        effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
+        basis_adres = (self.lees_adres(adres))
+        effectief_adres = (basis_adres + self.y) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.adc(waarde)
+
+        if self.page_crossed(basis_adres, effectief_adres):
+            self.cycles += 1
 
     def sbc(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1490,10 +1570,16 @@ class CPU:
         waarde = self.memory[effectief_adres]
         self.sbc(waarde)
 
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
+
     def sbc_absolute_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.sbc(waarde)
+
+        if self.page_crossed(adres, effectief_adres):
+            self.cycles += 1
 
     def sbc_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
@@ -1502,9 +1588,13 @@ class CPU:
         self.sbc(waarde)
 
     def sbc_indirect_y(self, adres):
-        effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
+        basis_adres = (self.lees_adres(adres))
+        effectief_adres = (basis_adres + self.y) & 0xFFFF
         waarde = self.memory[effectief_adres]
         self.sbc(waarde)
+
+        if self.page_crossed(basis_adres, effectief_adres):
+            self.cycles += 1
 
     def dex(self):
         self.x = (self.x - 1) & 0xFF
@@ -1664,67 +1754,43 @@ class CPU:
 
     def beq(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
-        if adres & 0x80:
-            adres -= 0x100
 
-        if zero == 1:
-            self.pc = (self.pc + adres) & 0xFFFF
+        self.branch(adres, zero == 1)
 
     def bne(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
-        if adres & 0x80:
-            adres -= 0x100
 
-        if zero == 0:
-            self.pc = (self.pc + adres) & 0xFFFF
+        self.branch(adres, zero == 0)
 
     def bcc(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
-        if adres & 0x80:
-            adres -= 0x100
-            
-        if carry == 0:
-            self.pc = (self.pc + adres) & 0xFFFF
+
+        self.branch(adres, carry == 0)
 
     def bcs(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
-        if adres & 0x80:
-            adres -= 0x100
 
-        if carry == 1:
-            self.pc = (self.pc + adres) & 0xFFFF
+        self.branch(adres, carry == 1)
 
     def bmi(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
-        if adres & 0x80:
-            adres -= 0x100
 
-        if negative == 1:
-            self.pc = (self.pc + adres) & 0xFFFF
+        self.branch(adres, negative == 1)
 
     def bpl(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
-        if adres & 0x80:
-            adres -= 0x100
-
-        if negative == 0:
-            self.pc = (self.pc + adres) & 0xFFFF
+        
+        self.branch(adres, negative == 0)
 
     def bvc(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
-        if adres & 0x80:
-            adres -= 0x100
 
-        if overflow == 0:
-            self.pc = (self.pc + adres) & 0xFFFF
+        self.branch(adres, overflow == 0)
 
     def bvs(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
-        if adres & 0x80:
-            adres -= 0x100
-
-        if overflow == 1:
-            self.pc = (self.pc + adres) & 0xFFFF
+        
+        self.branch(adres, overflow == 1)
 
     def clc(self):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
