@@ -681,34 +681,34 @@ class CPU:
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
     def lda_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.lda(waarde)
 
     def ldy_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.ldy(waarde)
 
     def ldy_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.ldy(waarde)
 
     def ldy_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.ldy(waarde)
 
     def ldx_zero_page_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.ldx(waarde)
 
     def lda_zero_page(self, adres):   
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.lda(waarde)
 
     def lda_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.lda(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -716,7 +716,7 @@ class CPU:
 
     def ldy_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.ldy(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -724,23 +724,23 @@ class CPU:
 
     def lda_absolute_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.lda(waarde)
 
         if self.page_crossed(adres, effectief_adres):
             self.cycles += 1
 
     def ldx_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.ldx(waarde)
 
     def ldx_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.ldx(waarde)
 
     def ldx_absolute_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.ldx(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -748,13 +748,13 @@ class CPU:
 
     def lda_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.lda(waarde)
 
     def lda_indirect_y(self, adres):
         basis_adres = (self.lees_adres(adres))
         effectief_adres = (basis_adres + self.y) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.lda(waarde)
 
         if self.page_crossed(basis_adres, effectief_adres):
@@ -763,55 +763,55 @@ class CPU:
     def lda_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
         effectief_adres = self.lees_adres(pointer_adres)
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.lda(waarde)
 
     def sta_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
         effectief_adres = self.lees_adres(pointer_adres) & 0xFFFF
-        self.memory[effectief_adres] = self.a
+        self.bus.write(effectief_adres, self.a)
 
     def sta_indirect_y(self, adres):
         effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
-        self.memory[effectief_adres] = self.a
+        self.bus.write(effectief_adres, self.a)
 
     def sta_absolute(self, adres):
-        self.memory[adres] = self.a
+        self.bus.write(adres, self.a)
 
     def sta_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
-        self.memory[effectief_adres] = self.a
+        self.bus.write(effectief_adres, self.a)
 
     def sta_absolute_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFFFF
-        self.memory[effectief_adres] = self.a
+        self.bus.write(effectief_adres, self.a)
 
     def sta_zero_page(self, adres):
-        self.memory[adres] = self.a
+        self.bus.write(adres, self.a)
 
     def sta_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
-        self.memory[effectief_adres] = self.a
+        self.bus.write(effectief_adres, self.a)
 
     def stx_absolute(self, adres):
-        self.memory[adres] = self.x
+        self.bus.write(adres, self.x)
 
     def sty_absolute(self, adres):
-        self.memory[adres] = self.y
+        self.bus.write(adres, self.y)
 
     def stx_zero_page(self, adres):
-        self.memory[adres] = self.x
+        self.bus.write(adres, self.x)
 
     def sty_zero_page(self, adres):
-        self.memory[adres] = self.y
+        self.bus.write(adres, self.y)
 
     def stx_zero_page_y(self, adres):
         effectieve_adres = (adres + self.y) & 0xFF
-        self.memory[effectieve_adres] = self.x
+        self.bus.write(effectieve_adres, self.x)
 
     def sty_zero_page_x(self, adres):
         effectieve_adres = (adres + self.x) & 0xFF
-        self.memory[effectieve_adres] = self.y
+        self.bus.write(effectieve_adres, self.y)
 
     def cmp(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -832,21 +832,21 @@ class CPU:
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
     def cmp_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.cmp(waarde)
 
     def cmp_zero_page_x(self, adres):
         effectieve_adres = (adres + self.x) & 0xFF
-        waarde = self.memory[effectieve_adres]
+        waarde = self.bus.read(effectieve_adres)
         self.cmp(waarde)
 
     def cmp_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.cmp(waarde)
 
     def cmp_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.cmp(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -854,7 +854,7 @@ class CPU:
 
     def cmp_absolute_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.cmp(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -863,7 +863,7 @@ class CPU:
     def cmp_indirect_y(self, adres):
         basis_adres = self.lees_adres(adres)
         effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.cmp(waarde)
 
         if self.page_crossed(basis_adres, effectief_adres):
@@ -872,7 +872,7 @@ class CPU:
     def cmp_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
         effectief_adres = self.lees_adres(pointer_adres) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.cmp(waarde)
 
 
@@ -1057,21 +1057,21 @@ class CPU:
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
     def and_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.and_(waarde)
 
     def and_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.and_(waarde)
 
     def and_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.and_(waarde)
 
     def and_absolute_x(self, adres):
         effectief_adres = (adres + self.x)  & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.and_(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -1079,7 +1079,7 @@ class CPU:
 
     def and_absolute_y(self, adres):
         effectief_adres = (adres + self.y)  & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.and_(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -1088,13 +1088,13 @@ class CPU:
     def and_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
         effectief_adres = self.lees_adres(pointer_adres) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.and_(waarde)
 
     def and_indirect_y(self, adres):
         basis_adres = (self.lees_adres(adres))
         effectief_adres = (basis_adres + self.y) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.and_(waarde)
 
         if self.page_crossed(basis_adres, effectief_adres):
@@ -1117,21 +1117,21 @@ class CPU:
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
     def ora_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.ora(waarde)
 
     def ora_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.ora(waarde)
 
     def ora_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.ora(waarde)
 
     def ora_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.ora(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -1139,7 +1139,7 @@ class CPU:
 
     def ora_absolute_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.ora(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -1148,13 +1148,13 @@ class CPU:
     def ora_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
         effectief_adres = self.lees_adres(pointer_adres) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.ora(waarde)
 
     def ora_indirect_y(self, adres):
         basis_adres = self.lees_adres(adres)
         effectief_adres = (basis_adres + self.y) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.ora(waarde)
 
         if self.page_crossed(basis_adres, effectief_adres):
@@ -1177,21 +1177,21 @@ class CPU:
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
     def eor_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.eor(waarde)
 
     def eor_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.eor(waarde)
 
     def eor_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.eor(waarde)
 
     def eor_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.eor(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -1199,7 +1199,7 @@ class CPU:
 
     def eor_absolute_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.eor(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -1208,13 +1208,13 @@ class CPU:
     def eor_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
         effectief_adres = self.lees_adres(pointer_adres) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.eor(waarde)
 
     def eor_indirect_y(self, adres):
         basis_adres = self.lees_adres(adres)
         effectief_adres = (self.lees_adres(adres) + self.y) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.eor(waarde)
 
         if self.page_crossed(basis_adres, effectief_adres):
@@ -1498,21 +1498,21 @@ class CPU:
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
     def adc_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.adc(waarde)
 
     def adc_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.adc(waarde)
 
     def adc_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.adc(waarde)
 
     def adc_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.adc(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -1520,7 +1520,7 @@ class CPU:
 
     def adc_absolute_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.adc(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -1529,13 +1529,13 @@ class CPU:
     def adc_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
         effectief_adres = self.lees_adres(pointer_adres) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.adc(waarde)
 
     def adc_indirect_y(self, adres):
         basis_adres = (self.lees_adres(adres))
         effectief_adres = (basis_adres + self.y) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.adc(waarde)
 
         if self.page_crossed(basis_adres, effectief_adres):
@@ -1572,21 +1572,21 @@ class CPU:
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
     def sbc_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.sbc(waarde)
 
     def sbc_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.sbc(waarde)
 
     def sbc_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.sbc(waarde)
 
     def sbc_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.sbc(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -1594,7 +1594,7 @@ class CPU:
 
     def sbc_absolute_y(self, adres):
         effectief_adres = (adres + self.y) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.sbc(waarde)
 
         if self.page_crossed(adres, effectief_adres):
@@ -1603,13 +1603,13 @@ class CPU:
     def sbc_indirect_x(self, adres):
         pointer_adres = (adres + self.x) & 0xFF
         effectief_adres = (self.lees_adres(pointer_adres)) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.sbc(waarde)
 
     def sbc_indirect_y(self, adres):
         basis_adres = (self.lees_adres(adres))
         effectief_adres = (basis_adres + self.y) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         self.sbc(waarde)
 
         if self.page_crossed(basis_adres, effectief_adres):
@@ -1676,38 +1676,23 @@ class CPU:
         hoge_byte = (terugkeeradres >> 8) & 0xFF
         lage_byte = terugkeeradres & 0xFF
 
-        adres = 0x0100 + self.sp
-        self.memory[adres] = hoge_byte
-        self.sp = (self.sp - 1) & 0xFF
-
-        adres = 0x0100 + self.sp
-        self.memory[adres] = lage_byte
-        self.sp = (self.sp - 1) & 0xFF
+        self.push(hoge_byte)
+        self.push(lage_byte)
         
         self.php()
 
         self.status = self.status | 0x04
 
-        vector_lage_byte = self.memory[0xFFFE]
-        vector_hoge_byte = self.memory[0xFFFF]
+        vector_lage_byte = self.bus.read(0xFFFE)
+        vector_hoge_byte = self.bus.read(0xFFFF)
 
         self.pc = (vector_hoge_byte << 8) | vector_lage_byte
 
     def rti(self):
-        self.sp = (self.sp + 1) & 0xFF
-        adres = 0x0100 + self.sp
-        self.status = self.memory[adres]
+        self.plp()
 
-        self.status = self.status & 0xEF
-        self.status = self.status | 0x20
-
-        self.sp = (self.sp + 1) & 0xFF
-        adres = 0x0100 + self.sp
-        lage_byte = self.memory[adres]
-
-        self.sp = (self.sp + 1) & 0xFF
-        adres = 0x0100 + self.sp
-        hoge_byte = self.memory[adres]
+        lage_byte = self.pull()
+        hoge_byte = self.pull()
 
         terugkeeradres = (hoge_byte << 8) | lage_byte
         self.pc = terugkeeradres
