@@ -895,11 +895,11 @@ class CPU:
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
     def cpx_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.cpx(waarde)
 
     def cpx_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.cpx(waarde)
 
     def cpy(self, waarde):
@@ -921,11 +921,11 @@ class CPU:
         self.status = test_alu.maak_status_register(carry, zero, interrupt_disable, decimal, overflow, negative)
 
     def cpy_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.cpy(waarde)
 
     def cpy_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         self.cpy(waarde)
 
     def ldx(self, waarde):
@@ -1225,26 +1225,26 @@ class CPU:
         self.a = resultaat
 
     def asl_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         resultaat = self.asl_waarde(waarde)
-        self.memory[adres] = resultaat
+        self.bus.write(adres, resultaat)
 
     def asl_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         resultaat = self.asl_waarde(waarde)
-        self.memory[effectief_adres] = resultaat
+        self.bus.write(effectief_adres, resultaat)
 
     def asl_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         resultaat = self.asl_waarde(waarde)
-        self.memory[adres] = resultaat
+        self.bus.write(adres, resultaat)
 
     def asl_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         resultaat = self.asl_waarde(waarde)
-        self.memory[effectief_adres] = resultaat
+        self.bus.write(effectief_adres, resultaat)
         
     def asl_waarde(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1267,26 +1267,26 @@ class CPU:
         self.a = resultaat
 
     def lsr_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         resultaat = self.lsr_waarde(waarde)
-        self.memory[adres] = resultaat
+        self.bus.write(adres, resultaat)
 
     def lsr_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         resultaat = self.lsr_waarde(waarde)
-        self.memory[effectief_adres] = resultaat
+        self.bus.write(effectief_adres, resultaat)
 
     def lsr_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         resultaat = self.lsr_waarde(waarde)
-        self.memory[adres] = resultaat
+        self.bus.write(adres, resultaat)
 
     def lsr_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         resultaat = self.lsr_waarde(waarde)
-        self.memory[effectief_adres] = resultaat
+        self.bus.write(effectief_adres, resultaat)
 
     def lsr_waarde(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1309,26 +1309,26 @@ class CPU:
         self.a = resultaat
 
     def rol_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         resultaat = self.rol_waarde(waarde)
-        self.memory[adres] = resultaat
+        self.bus.write(adres, resultaat)
 
     def rol_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         resultaat = self.rol_waarde(waarde)
-        self.memory[effectief_adres] = resultaat
+        self.bus.write(effectief_adres, resultaat)
 
     def rol_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         resultaat = self.rol_waarde(waarde)
-        self.memory[adres] = resultaat
+        self.bus.write(adres, resultaat)
 
     def rol_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         resultaat = self.rol_waarde(waarde)
-        self.memory[effectief_adres] = resultaat
+        self.bus.write(effectief_adres, resultaat)
 
     def rol_waarde(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1355,26 +1355,26 @@ class CPU:
         self.a = resultaat
 
     def ror_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         resultaat = self.ror_waarde(waarde)
-        self.memory[adres] = resultaat
+        self.bus.write(adres, resultaat)
 
     def ror_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         resultaat = self.ror_waarde(waarde)
-        self.memory[effectief_adres] = resultaat
+        self.bus.write(effectief_adres, resultaat)
 
     def ror_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         resultaat = self.ror_waarde(waarde)
-        self.memory[adres] = resultaat
+        self.bus.write(adres, resultaat)
 
     def ror_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         resultaat = self.ror_waarde(waarde)
-        self.memory[effectief_adres] = resultaat
+        self.bus.write(effectief_adres, resultaat)
 
     def ror_waarde(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1397,26 +1397,26 @@ class CPU:
         return resultaat
 
     def inc_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         resultaat = self.inc_waarde(waarde)
-        self.memory[adres] = resultaat
+        self.bus.write(adres, resultaat)
 
     def inc_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         resultaat = self.inc_waarde(waarde)
-        self.memory[effectief_adres] = resultaat
+        self.bus.write(effectief_adres, resultaat)
 
     def inc_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         resultaat = self.inc_waarde(waarde)
-        self.memory[adres] = resultaat
+        self.bus.write(adres, resultaat)
 
     def inc_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         resultaat = self.inc_waarde(waarde)
-        self.memory[effectief_adres] = resultaat
+        self.bus.write(effectief_adres, resultaat)
 
     def inc_waarde(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1435,26 +1435,26 @@ class CPU:
         return resultaat
 
     def dec_zero_page(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         resultaat = self.dec_waarde(waarde)
-        self.memory[adres] = resultaat
+        self.bus.write(adres, resultaat)
 
     def dec_zero_page_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         resultaat = self.dec_waarde(waarde)
-        self.memory[effectief_adres] = resultaat
+        self.bus.write(effectief_adres, resultaat)
 
     def dec_absolute(self, adres):
-        waarde = self.memory[adres]
+        waarde = self.bus.read(adres)
         resultaat = self.dec_waarde(waarde)
-        self.memory[adres] = resultaat
+        self.bus.write(adres, resultaat)
 
     def dec_absolute_x(self, adres):
         effectief_adres = (adres + self.x) & 0xFFFF
-        waarde = self.memory[effectief_adres]
+        waarde = self.bus.read(effectief_adres)
         resultaat = self.dec_waarde(waarde)
-        self.memory[effectief_adres] = resultaat
+        self.bus.write(effectief_adres, resultaat)
 
     def dec_waarde(self, waarde):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
@@ -1830,7 +1830,7 @@ class CPU:
     def bit(self, adres):
         carry, zero, interrupt_disable, decimal, overflow, negative = test_alu.lees_status_register(self.status)
 
-        geheugenwaarde = self.memory[adres]
+        geheugenwaarde = self.bus.read(adres)
         waarde = self.a & geheugenwaarde
 
         if waarde == 0:
